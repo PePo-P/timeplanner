@@ -1688,8 +1688,10 @@
 
           { id: "hw-ac-filter", group: "隔塵網與洗衣機", title: "洗冷氣隔塵網", cycleDays: 30, nextDue: sat, preferWeekday: 6 },
           { id: "hw-dehum-filter", group: "隔塵網與洗衣機", title: "洗抽濕機隔塵網", cycleDays: 30, nextDue: addDaysISO(sat, 7), preferWeekday: 6 },
-          { id: "hw-fan-filter", group: "隔塵網與洗衣機", title: "洗風扇隔塵網", cycleDays: 30, nextDue: addDaysISO(sat, 14), preferWeekday: 6 },
-          { id: "hw-washer", group: "隔塵網與洗衣機", title: "清洗衣機隔層網＋洗洗衣機筒", cycleDays: 30, nextDue: addDaysISO(sat, 21), preferWeekday: 6 },
+          { id: "hw-fan-filter", group: "隔塵網與洗衣機", title: "洗抽氣扇", cycleDays: 30, nextDue: addDaysISO(sat, 14), preferWeekday: 6 },
+          { id: "hw-thermovent", group: "隔塵網與洗衣機", title: "洗浴室寶", cycleDays: 30, nextDue: addDaysISO(sat, 21), preferWeekday: 6 },
+          { id: "hw-bath-exhaust", group: "隔塵網與洗衣機", title: "洗廁所抽氣扇", cycleDays: 90, nextDue: addDaysISO(sat, 35), preferWeekday: 6 },
+          { id: "hw-washer", group: "隔塵網與洗衣機", title: "清洗衣機隔層網＋洗洗衣機筒", cycleDays: 30, nextDue: addDaysISO(sat, 28), preferWeekday: 6 },
 
           { id: "hw-limescale", group: "除水漬與去垢", title: "浴室玻璃及水龍頭除水漬", cycleDays: 21, nextDue: addDaysISO(sat, 7), preferWeekday: 6 },
           { id: "hw-drain", group: "除水漬與去垢", title: "清去水位毛髮", cycleDays: 21, nextDue: addDaysISO(sat, 14), preferWeekday: 6 },
@@ -1779,8 +1781,12 @@
           return [
             { ...item, id: "hw-ac-filter", title: "洗冷氣隔塵網", preferWeekday: 6 },
             { ...item, id: "hw-dehum-filter", title: "洗抽濕機隔塵網", nextDue: addDaysISO(sat, 7), preferWeekday: 6 },
-            { ...item, id: "hw-fan-filter", title: "洗風扇隔塵網", nextDue: addDaysISO(sat, 14), preferWeekday: 6 }
+            { ...item, id: "hw-fan-filter", title: "洗抽氣扇", nextDue: addDaysISO(sat, 14), preferWeekday: 6 }
           ];
+        }
+        if (item.id === "hw-fan-filter" && item.title === "洗風扇隔塵網") {
+          changed = true;
+          return [{ ...item, title: "洗抽氣扇" }];
         }
         if (item.id === "hw-drain" && item.title.includes("電熱水壺")) {
           changed = true;
@@ -1791,6 +1797,35 @@
         }
         return [item];
       });
+
+      const insertAfterId = (arr, afterId, newItem) => {
+        const idx = arr.findIndex((x) => x.id === afterId);
+        if (idx >= 0) arr.splice(idx + 1, 0, newItem);
+        else arr.push(newItem);
+      };
+
+      if (!list.some((x) => x.id === "hw-thermovent")) {
+        changed = true;
+        insertAfterId(list, "hw-fan-filter", {
+          id: "hw-thermovent",
+          group: "隔塵網與洗衣機",
+          title: "洗浴室寶",
+          cycleDays: 30,
+          nextDue: addDaysISO(sat, 21),
+          preferWeekday: 6
+        });
+      }
+      if (!list.some((x) => x.id === "hw-bath-exhaust")) {
+        changed = true;
+        insertAfterId(list, "hw-thermovent", {
+          id: "hw-bath-exhaust",
+          group: "隔塵網與洗衣機",
+          title: "洗廁所抽氣扇",
+          cycleDays: 90,
+          nextDue: addDaysISO(sat, 35),
+          preferWeekday: 6
+        });
+      }
 
       return { list, changed };
     }
