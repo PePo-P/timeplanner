@@ -1683,8 +1683,8 @@
           { id: "hw-laundry-wed", group: "日常高頻", title: "平日洗衫＋晾衫", cycleDays: 7, nextDue: wed, preferWeekday: 3, scheduleTag: "每週（一至四）" },
           { id: "hw-laundry-sat", group: "日常高頻", title: "週末洗晒所有衫", cycleDays: 7, nextDue: sat, preferWeekday: 6, scheduleTag: "每週（六）" },
           { id: "hw-sheets", group: "日常高頻", title: "換及洗床單、枕套及浴巾", cycleDays: 7, nextDue: sun, preferWeekday: 0, scheduleTag: "每週（日）" },
-          { id: "hw-floor", group: "日常高頻", title: "全屋吸塵拖地", cycleDays: 7, nextDue: sat, preferWeekday: 6, scheduleTag: "每週（六）" },
-          { id: "hw-bathroom", group: "日常高頻", title: "洗廁所", cycleDays: 7, nextDue: sat, preferWeekday: 6, scheduleTag: "每週（六）" },
+          { id: "hw-floor", group: "日常高頻", title: "全屋吸塵拖地", cycleDays: 7, nextDue: sun, preferWeekday: 0, scheduleTag: "每週（日）" },
+          { id: "hw-bathroom", group: "日常高頻", title: "洗廁所", cycleDays: 7, nextDue: sun, preferWeekday: 0, scheduleTag: "每週（日）" },
 
           { id: "hw-ac-filter", group: "隔塵網與洗衣機", title: "洗冷氣／抽濕機／風扇隔塵網", cycleDays: 30, nextDue: sat, preferWeekday: 6 },
           { id: "hw-washer", group: "隔塵網與洗衣機", title: "清洗衣機隔層網＋洗洗衣機筒", cycleDays: 30, nextDue: addDaysISO(sat, 14), preferWeekday: 6 },
@@ -1739,6 +1739,52 @@
       };
     }
 
+    function migrateHouseworkList(loadedHousework) {
+      const wed = nextWeekdayISO(3, 0);
+      const sat = nextWeekdayISO(6, 0);
+      const sun = nextWeekdayISO(0, 0);
+      let changed = false;
+
+      const list = loadedHousework.flatMap((item) => {
+        if (item.id === "hw-laundry") {
+          changed = true;
+          return [
+            { id: "hw-laundry-wed", group: "日常高頻", title: "平日洗衫＋晾衫", cycleDays: 7, nextDue: wed, preferWeekday: 3, scheduleTag: "每週（一至四）" },
+            { id: "hw-laundry-sat", group: "日常高頻", title: "週末洗晒所有衫", cycleDays: 7, nextDue: sat, preferWeekday: 6, scheduleTag: "每週（六）" }
+          ];
+        }
+        if (item.id === "hw-sheets" && item.scheduleTag !== "每週（日）") {
+          changed = true;
+          return [{ ...item, title: "換及洗床單、枕套及浴巾", cycleDays: 7, nextDue: sun, preferWeekday: 0, scheduleTag: "每週（日）" }];
+        }
+        if (item.id === "hw-floor" && item.title.includes("洗廁所")) {
+          changed = true;
+          return [
+            { ...item, id: "hw-floor", title: "全屋吸塵拖地", nextDue: sun, preferWeekday: 0, scheduleTag: "每週（日）" },
+            { ...item, id: "hw-bathroom", title: "洗廁所", nextDue: sun, preferWeekday: 0, scheduleTag: "每週（日）" }
+          ];
+        }
+        if (item.id === "hw-floor" && (item.preferWeekday !== 0 || item.scheduleTag !== "每週（日）")) {
+          changed = true;
+          return [{ ...item, nextDue: sun, preferWeekday: 0, scheduleTag: "每週（日）" }];
+        }
+        if (item.id === "hw-bathroom" && (item.preferWeekday !== 0 || item.scheduleTag !== "每週（日）")) {
+          changed = true;
+          return [{ ...item, nextDue: sun, preferWeekday: 0, scheduleTag: "每週（日）" }];
+        }
+        if (item.id === "hw-drain" && item.title.includes("電熱水壺")) {
+          changed = true;
+          return [
+            { ...item, id: "hw-drain", title: "清去水位毛髮", preferWeekday: 6 },
+            { ...item, id: "hw-kettle", title: "電熱水壺除水垢", preferWeekday: 6 }
+          ];
+        }
+        return [item];
+      });
+
+      return { list, changed };
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1746,40 +1792,9 @@
         const parsed = JSON.parse(raw);
         const base = createDefaultState();
         const isSameDay = parsed.dailyStatusDate === todayISO();
-        const wed = nextWeekdayISO(3, 0);
-        const sat = nextWeekdayISO(6, 0);
-        const sun = nextWeekdayISO(0, 0);
         const loadedHousework = Array.isArray(parsed.housework) ? parsed.housework : base.housework;
-        const migratedHousework = loadedHousework.flatMap((item) => {
-          if (item.id === "hw-laundry") {
-            return [
-              { id: "hw-laundry-wed", group: "日常高頻", title: "平日洗衫＋晾衫", cycleDays: 7, nextDue: wed, preferWeekday: 3, scheduleTag: "每週（一至四）" },
-              { id: "hw-laundry-sat", group: "日常高頻", title: "週末洗晒所有衫", cycleDays: 7, nextDue: sat, preferWeekday: 6, scheduleTag: "每週（六）" }
-            ];
-          }
-          if (item.id === "hw-sheets" && item.scheduleTag !== "每週（日）") {
-            return [{ ...item, title: "換及洗床單、枕套及浴巾", cycleDays: 7, nextDue: sun, preferWeekday: 0, scheduleTag: "每週（日）" }];
-          }
-          if (item.id === "hw-floor" && item.title.includes("洗廁所")) {
-            return [
-              { ...item, id: "hw-floor", title: "全屋吸塵拖地", preferWeekday: 6, scheduleTag: "每週（六）" },
-              { ...item, id: "hw-bathroom", title: "洗廁所", preferWeekday: 6, scheduleTag: "每週（六）" }
-            ];
-          }
-          if (item.id === "hw-floor" && !item.scheduleTag) {
-            return [{ ...item, preferWeekday: 6, scheduleTag: "每週（六）" }];
-          }
-          if (item.id === "hw-bathroom" && !item.scheduleTag) {
-            return [{ ...item, preferWeekday: 6, scheduleTag: "每週（六）" }];
-          }
-          if (item.id === "hw-drain" && item.title.includes("電熱水壺")) {
-            return [
-              { ...item, id: "hw-drain", title: "清去水位毛髮", preferWeekday: 6 },
-              { ...item, id: "hw-kettle", title: "電熱水壺除水垢", preferWeekday: 6 }
-            ];
-          }
-          return [item];
-        });
+        const hwMig = migrateHouseworkList(loadedHousework);
+        const migratedHousework = hwMig.list;
         const loadedSelfcare = Array.isArray(parsed.selfcare) ? parsed.selfcare : base.selfcare;
         const migratedSelfcare = loadedSelfcare.flatMap((item) => {
           if (item.id === "sc-scrub") {
@@ -1902,9 +1917,9 @@
           ]
         },
         sat: {
-          tag: holiday ? `假期・${holiday}` : "運動＋清務",
+          tag: holiday ? `假期・${holiday}` : "運動＋洗衫",
           holiday,
-          summary: (holiday ? `${holiday}・` : "") + "運動 30 分鐘（雙腳線條）・洗晒衫・週末清務・睇書",
+          summary: (holiday ? `${holiday}・` : "") + "運動 30 分鐘（雙腳線條）・洗晒衫・買日用品・睇書",
           tasks: [
             { id: "d-sat-sport", section: "personal", title: "運動 30 分鐘（A・雙腳線條＋拉筋）", routineId: "30A" },
             { id: "d-sat-read", section: "personal", title: "睇書 15 分鐘" },
@@ -1912,8 +1927,8 @@
           ]
         },
         sun: {
-          tag: "深度充電",
-          summary: `換洗床單・${lName}・運動 30 分鐘（改善寒背）・個人保養・睇書`,
+          tag: "清務＋充電",
+          summary: `吸塵拖地・洗廁所・換洗床單・${lName}・運動 30 分鐘・個人保養・睇書`,
           tasks: [
             { id: "d-sun-leisure", section: "personal", title: getActiveLeisureTitle(true) },
             { id: "d-sun-walk", section: "personal", title: "運動 30 分鐘（B・改善寒背＋拉筋）", routineId: "30B" },
@@ -3001,6 +3016,8 @@
       if (!remote || typeof remote !== "object") return;
       const base = createDefaultState();
       const isSameDay = remote.dailyStatusDate === todayISO();
+      const rawHw = Array.isArray(remote.housework) ? remote.housework : state.housework;
+      const hwMig = migrateHouseworkList(rawHw);
       state = {
         ...state,
         otMode: typeof remote.otMode === "boolean" ? remote.otMode : state.otMode,
@@ -3010,12 +3027,12 @@
         leisureHistory: Array.isArray(remote.leisureHistory) ? remote.leisureHistory : [],
         dailyStatusDate: todayISO(),
         dailyStatus: isSameDay && remote.dailyStatus ? remote.dailyStatus : {},
-        housework: Array.isArray(remote.housework) ? remote.housework : state.housework,
+        housework: hwMig.list,
         selfcare: Array.isArray(remote.selfcare) ? remote.selfcare : state.selfcare,
         shoppingList: Array.isArray(remote.shoppingList) ? remote.shoppingList : [],
         updatedAt: typeof remote.updatedAt === "number" ? remote.updatedAt : Date.now()
       };
-      saveState(true);
+      saveState(!hwMig.changed);
       renderAll();
     }
 
