@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="私人時間表" />
+  <meta name="apple-mobile-web-app-title" content="PePo" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
+  <link rel="icon" type="image/png" href="icon.png" />
   <meta name="theme-color" content="#FAF8F5" id="themeColorMeta" />
   <title>私人時間表</title>
   <style>
@@ -997,10 +999,10 @@
       <div class="acc-body">
         <div class="sync-fields">
           <div class="sync-label">GitHub Token（只開 gist 權限；第二部機可直接貼入配對碼）</div>
-          <input type="password" id="syncTokenInput" class="text-input" placeholder="貼上 ghp_... 或配對碼" autocomplete="off" oninput="handlePairingPaste()" />
+          <input type="text" id="syncTokenInput" class="text-input" placeholder="貼上 ghp_... 或配對碼" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" oninput="handlePairingPaste('token')" />
 
           <div class="sync-label">私密 Gist ID（第一部機留空會自動建立）</div>
-          <input type="text" id="syncGistInput" class="text-input" placeholder="留空會自動建立私密 Gist" autocomplete="off" />
+          <input type="text" id="syncGistInput" class="text-input" placeholder="留空會自動建立私密 Gist" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" oninput="handlePairingPaste('gist')" />
 
           <div class="sync-actions">
             <button type="button" class="btn-soft" style="flex:1; background: var(--accent-soft); color: var(--accent); border-color: transparent;" onclick="connectAndSync()">連結並同步</button>
@@ -2961,13 +2963,18 @@
       }
     }
 
-    function handlePairingPaste() {
+    function cleanSyncStr(s) {
+      return (s || "").replace(/[\s\u200B-\u200D\uFEFF\u200E\u200F]/g, "");
+    }
+
+    function handlePairingPaste(source) {
       const tokenEl = document.getElementById("syncTokenInput");
       const gistEl = document.getElementById("syncGistInput");
-      const val = (tokenEl.value || "").trim();
-      if (val.includes("|")) {
-        const parts = val.split("|").map((s) => s.trim());
-        if (parts.length >= 2 && parts[0] && parts[1]) {
+      const raw = source === "gist" ? (gistEl.value || "") : (tokenEl.value || "");
+      const normalized = raw.replace(/｜/g, "|");
+      if (normalized.includes("|")) {
+        const parts = normalized.split("|").map(cleanSyncStr).filter(Boolean);
+        if (parts.length >= 2) {
           tokenEl.value = parts[0];
           gistEl.value = parts[1];
         }
@@ -3067,6 +3074,9 @@
         cache: "no-store"
       });
       if (!res.ok) {
+        if (res.status === 401) {
+          throw new Error("讀取失敗 (401)：Token 無效或有多餘字元，請確認第一格係完整 ghp_...（無空格）");
+        }
         throw new Error(`讀取失敗 (${res.status})，請檢查 Token 或 Gist ID`);
       }
       const data = await res.json();
@@ -3118,9 +3128,12 @@
     }
 
     async function connectAndSync() {
-      handlePairingPaste();
-      const token = (document.getElementById("syncTokenInput").value || "").trim();
-      let gistId = (document.getElementById("syncGistInput").value || "").trim();
+      handlePairingPaste("token");
+      handlePairingPaste("gist");
+      const token = cleanSyncStr(document.getElementById("syncTokenInput").value);
+      let gistId = cleanSyncStr(document.getElementById("syncGistInput").value);
+      document.getElementById("syncTokenInput").value = token;
+      document.getElementById("syncGistInput").value = gistId;
 
       if (!token) {
         setSyncUI("未連結", "請先貼上你嘅 GitHub Token。", "err");
