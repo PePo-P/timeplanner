@@ -889,6 +889,8 @@
           <div class="add-inputs">
             <input type="text" id="newChoreTitle" class="text-input" placeholder="新增家務（如：洗抽氣扇）" />
             <select id="newChoreCycle" class="select-input">
+              <option value="1">每日</option>
+              <option value="2">隔日</option>
               <option value="4">每週 1–2 次</option>
               <option value="7">每週</option>
               <option value="14">每 2 週</option>
@@ -917,6 +919,8 @@
           <div class="add-inputs">
             <input type="text" id="newCareTitle" class="text-input" placeholder="新增個人保養（如：洗化妝掃）" />
             <select id="newCareCycle" class="select-input">
+              <option value="1">每日</option>
+              <option value="2">隔日</option>
               <option value="4">每週 1–2 次</option>
               <option value="7">每週</option>
               <option value="14">每 2 週</option>
@@ -1655,6 +1659,8 @@
     }
 
     function cycleLabel(days) {
+      if (days === 1) return "每日";
+      if (days === 2) return "隔日";
       if (days <= 4) return "每週 1–2 次";
       if (days === 7) return "每週";
       if (days === 10) return "約每 10 天";
@@ -2035,6 +2041,9 @@
         } else {
           task.nextDue = nextWeekdayISO(3, 2);
         }
+      } else if (task.cycleDays <= 2) {
+        const base = isFuture ? task.nextDue : t;
+        task.nextDue = addDaysISO(base, 1);
       } else if (task.preferWeekday === null || task.cycleDays <= 4) {
         const base = isFuture ? task.nextDue : t;
         task.nextDue = addDaysISO(base, 3);
@@ -2147,7 +2156,7 @@
           if (isViewingToday) {
             if (diff <= 0) due.push({ type: "periodic", listKey, task });
           } else {
-            if (diff === 0) due.push({ type: "periodic", listKey, task });
+            if (diff === 0 || task.cycleDays === 1) due.push({ type: "periodic", listKey, task });
           }
         });
       });
