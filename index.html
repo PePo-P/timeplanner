@@ -1686,8 +1686,10 @@
           { id: "hw-floor", group: "日常高頻", title: "全屋吸塵拖地", cycleDays: 7, nextDue: sun, preferWeekday: 0, scheduleTag: "每週（日）" },
           { id: "hw-bathroom", group: "日常高頻", title: "洗廁所", cycleDays: 7, nextDue: sun, preferWeekday: 0, scheduleTag: "每週（日）" },
 
-          { id: "hw-ac-filter", group: "隔塵網與洗衣機", title: "洗冷氣／抽濕機／風扇隔塵網", cycleDays: 30, nextDue: sat, preferWeekday: 6 },
-          { id: "hw-washer", group: "隔塵網與洗衣機", title: "清洗衣機隔層網＋洗洗衣機筒", cycleDays: 30, nextDue: addDaysISO(sat, 14), preferWeekday: 6 },
+          { id: "hw-ac-filter", group: "隔塵網與洗衣機", title: "洗冷氣隔塵網", cycleDays: 30, nextDue: sat, preferWeekday: 6 },
+          { id: "hw-dehum-filter", group: "隔塵網與洗衣機", title: "洗抽濕機隔塵網", cycleDays: 30, nextDue: addDaysISO(sat, 7), preferWeekday: 6 },
+          { id: "hw-fan-filter", group: "隔塵網與洗衣機", title: "洗風扇隔塵網", cycleDays: 30, nextDue: addDaysISO(sat, 14), preferWeekday: 6 },
+          { id: "hw-washer", group: "隔塵網與洗衣機", title: "清洗衣機隔層網＋洗洗衣機筒", cycleDays: 30, nextDue: addDaysISO(sat, 21), preferWeekday: 6 },
 
           { id: "hw-limescale", group: "除水漬與去垢", title: "浴室玻璃及水龍頭除水漬", cycleDays: 21, nextDue: addDaysISO(sat, 7), preferWeekday: 6 },
           { id: "hw-drain", group: "除水漬與去垢", title: "清去水位毛髮", cycleDays: 21, nextDue: addDaysISO(sat, 14), preferWeekday: 6 },
@@ -1771,6 +1773,14 @@
         if (item.id === "hw-bathroom" && (item.preferWeekday !== 0 || item.scheduleTag !== "每週（日）")) {
           changed = true;
           return [{ ...item, nextDue: sun, preferWeekday: 0, scheduleTag: "每週（日）" }];
+        }
+        if (item.id === "hw-ac-filter" && (item.title.includes("抽濕機") || item.title.includes("風扇"))) {
+          changed = true;
+          return [
+            { ...item, id: "hw-ac-filter", title: "洗冷氣隔塵網", preferWeekday: 6 },
+            { ...item, id: "hw-dehum-filter", title: "洗抽濕機隔塵網", nextDue: addDaysISO(sat, 7), preferWeekday: 6 },
+            { ...item, id: "hw-fan-filter", title: "洗風扇隔塵網", nextDue: addDaysISO(sat, 14), preferWeekday: 6 }
+          ];
         }
         if (item.id === "hw-drain" && item.title.includes("電熱水壺")) {
           changed = true;
