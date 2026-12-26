@@ -1,0 +1,3195 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="私人時間表" />
+  <meta name="theme-color" content="#FAF8F5" id="themeColorMeta" />
+  <title>私人時間表</title>
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --surface: #FFFFFF;
+      --surface-soft: #F3EFE9;
+      --text: #2B2825;
+      --text-secondary: #6E675F;
+      --text-muted: #9B9389;
+      --border: #EAE4DC;
+      --accent: #8B6B4F;
+      --accent-soft: #F2EAE1;
+      --sage: #5A7A65;
+      --sage-soft: #EAF2EC;
+      --radius: 20px;
+      --radius-sm: 14px;
+      --shadow: 0 2px 14px rgba(43, 40, 37, 0.04);
+    }
+
+    body.ot-mode {
+      --bg: #1F222A;
+      --surface: #282C36;
+      --surface-soft: #313643;
+      --text: #F0ECE6;
+      --text-secondary: #B4B8C4;
+      --text-muted: #848999;
+      --border: #383D4C;
+      --accent: #A9B8E8;
+      --accent-soft: #333A4E;
+      --sage: #8CC0A0;
+      --sage-soft: #293A32;
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang HK", "PingFang TC", "Hiragino Sans CNS", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      padding: calc(16px + env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom));
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* Centered iPhone 16 Pro Max comfortable reading width */
+    .app {
+      max-width: 440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 2px;
+      gap: 12px;
+    }
+
+    .date-heading {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .date-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .date-main {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .day-tag {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .ot-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      box-shadow: var(--shadow);
+    }
+
+    body.ot-mode .ot-toggle {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: transparent;
+    }
+
+    /* Unified Section Title (Same font across Today & all accordions) */
+    .section-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    /* Today Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .reset-link {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .ot-calm-box {
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      color: var(--text);
+      font-size: 0.94rem;
+      line-height: 1.6;
+    }
+
+    .ot-calm-box strong {
+      display: block;
+      color: var(--accent);
+      margin-bottom: 4px;
+      font-size: 0.96rem;
+    }
+
+    /* Task Rows (Today unified action rows) */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .task-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      transition: opacity 0.2s ease;
+    }
+
+    .task-row.is-done {
+      opacity: 0.52;
+    }
+
+    .task-row.is-done .task-title {
+      text-decoration: line-through;
+      color: var(--text-secondary);
+    }
+
+    .task-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .task-title {
+      font-size: 0.94rem;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-mini {
+      min-height: 36px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn-mini:active {
+      opacity: 0.7;
+    }
+
+    .btn-done {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #FFFFFF;
+    }
+
+    body.ot-mode .btn-done {
+      color: #19241D;
+    }
+
+    .empty-msg {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      padding: 8px 2px;
+    }
+
+    /* Simple List Row (Inside 定期家務排程 & 個人保養 — no done/skip buttons) */
+    .plain-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .plain-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+    }
+
+    .plain-title {
+      font-size: 0.93rem;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.4;
+      flex: 1;
+    }
+
+    .plain-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .cycle-tag {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Native Collapsible Accordions */
+    details.accordion {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    details.accordion summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      min-height: 58px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    details.accordion summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .acc-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .acc-badge {
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text-secondary);
+    }
+
+    .acc-chevron {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+    }
+
+    details.accordion[open] .acc-chevron {
+      transform: rotate(180deg);
+    }
+
+    .acc-body {
+      padding: 14px 20px 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .group-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin: 14px 0 8px;
+      letter-spacing: 0.04em;
+    }
+
+    .group-label:first-child {
+      margin-top: 0;
+    }
+
+    /* Add custom task inline form */
+    .add-row {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .add-inputs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .text-input, .select-input {
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .select-input {
+      width: 112px;
+    }
+
+    .btn-soft {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-delete {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      padding: 4px 6px;
+      cursor: pointer;
+    }
+
+    /* Leisure Activity UI (5 equal-level chips) */
+    .hobby-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .hobby-chip {
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex: 1 1 calc(33.3% - 8px);
+    }
+
+    .hobby-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    body.ot-mode .hobby-chip.active {
+      color: #1F222A;
+    }
+
+    .dots-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin: 12px 0 14px;
+    }
+
+    .dot-btn {
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .dot-btn.done {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    body.ot-mode .dot-btn.done {
+      color: #1F222A;
+    }
+
+    .sprint-footer {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sprint-history {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+
+    /* Weekly Overview List */
+    .week-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .week-row {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .week-row.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .week-row-day {
+      font-weight: 700;
+      font-size: 0.92rem;
+      min-width: 56px;
+    }
+
+    .week-row-desc {
+      flex: 1;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .footer-hint {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding: 6px 8px 0;
+      line-height: 1.6;
+    }
+
+    /* Exercise Routine Card */
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .seg-btn {
+      min-height: 38px;
+      padding: 0 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    body.ot-mode .seg-btn.active {
+      color: #1F222A;
+    }
+
+    .routine-picker {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .routine-opt {
+      min-height: 40px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      line-height: 1.35;
+    }
+
+    .routine-opt.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .move-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .move-card {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .move-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .move-name {
+      font-size: 0.93rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .move-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .move-cue {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .timer-btn {
+      min-height: 32px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .timer-btn.running {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    body.ot-mode .timer-btn.running {
+      color: #1F222A;
+    }
+
+    .timer-btn.finished {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #FFFFFF;
+    }
+
+    .task-title.clickable-routine {
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-color: var(--border);
+      text-underline-offset: 4px;
+    }
+
+    /* Exercise Illustration Box */
+    .move-diagram {
+      width: 100%;
+      margin: 6px 0 4px;
+      padding: 8px 6px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .move-diagram svg {
+      width: 100%;
+      height: auto;
+      max-height: 122px;
+      display: block;
+    }
+
+    .move-diagram-pair {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .move-diagram-pair > div + div {
+      border-top: 1px dashed var(--border);
+      padding-top: 6px;
+    }
+
+    .move-diagram-pair svg {
+      max-height: 118px;
+    }
+
+    /* Jump Row in Today (no Done/Skip buttons) */
+    .task-row.jump-row {
+      cursor: pointer;
+    }
+
+    .jump-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* Shopping List Checkbox Rows */
+    .shop-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+    }
+
+    .shop-checkbox {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--sage);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .shop-text {
+      flex: 1;
+      font-size: 0.94rem;
+      color: var(--text);
+      line-height: 1.4;
+      cursor: pointer;
+    }
+
+    .shop-row.checked .shop-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .shop-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 8px;
+    }
+
+    /* Cloud Sync Panel */
+    .sync-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sync-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .sync-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .sync-status-msg {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+
+    .sync-status-msg.ok {
+      color: var(--sage);
+    }
+
+    .sync-status-msg.err {
+      color: #B44B3E;
+    }
+
+    body.ot-mode .sync-status-msg.err {
+      color: #F2A096;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="date-heading">
+        <span class="date-sub" id="todayDateText">今日</span>
+        <h1 class="date-main">
+          <span id="selectedDayTitle">星期五</span>
+          <span class="day-tag" id="selectedDayTag">放鬆彈性</span>
+        </h1>
+      </div>
+      <button class="ot-toggle" id="otToggleBtn" type="button" onclick="toggleOT()">
+        <span id="otToggleLabel">🌙 OT 放空</span>
+      </button>
+    </header>
+
+    <!-- Primary Card: Unified Today Task List -->
+    <section class="card" aria-label="Today">
+      <div class="card-top">
+        <h2 class="section-title">☀️ Today</h2>
+        <button class="reset-link" id="backToTodayBtn" type="button" style="display:none;" onclick="selectDay(getTodayKey())">返去今日</button>
+      </div>
+      <div id="todayUnifiedContainer"></div>
+    </section>
+
+    <!-- Accordion 0: 運動 (5-10 min / 30 min Routines + Exercise Catalog + Timer) -->
+    <details class="accordion" id="accExercise">
+      <summary>
+        <span class="section-title">🧘 運動</span>
+        <div class="acc-right">
+          <span class="acc-badge" id="exerciseTodayBadge">今日推薦</span>
+          <span class="acc-chevron">▾</span>
+        </div>
+      </summary>
+      <div class="acc-body">
+        <div class="seg-tabs" id="exerciseTabs">
+          <button type="button" class="seg-btn" data-tab="short" onclick="setExerciseTab('short')">5–10 分鐘</button>
+          <button type="button" class="seg-btn" data-tab="long" onclick="setExerciseTab('long')">30 分鐘</button>
+          <button type="button" class="seg-btn" data-tab="catalog" onclick="setExerciseTab('catalog')">動作清單</button>
+        </div>
+        <div id="exerciseContent"></div>
+      </div>
+    </details>
+
+    <!-- Accordion 1: 定期家務排程 (Clean list + add custom only) -->
+    <details class="accordion" id="accHousework">
+      <summary>
+        <span class="section-title">🧹 定期家務排程</span>
+        <div class="acc-right">
+          <span class="acc-badge" id="houseworkCountBadge">10 項</span>
+          <span class="acc-chevron">▾</span>
+        </div>
+      </summary>
+      <div class="acc-body">
+        <div id="houseworkListContainer"></div>
+        <div class="add-row">
+          <div class="add-inputs">
+            <input type="text" id="newChoreTitle" class="text-input" placeholder="新增家務（如：洗抽氣扇）" />
+            <select id="newChoreCycle" class="select-input">
+              <option value="4">每週 1–2 次</option>
+              <option value="7">每週</option>
+              <option value="14">每 2 週</option>
+              <option value="30" selected>每月</option>
+              <option value="90">每 3 個月</option>
+              <option value="180">每半年</option>
+            </select>
+          </div>
+          <button type="button" class="btn-soft" onclick="addTask('housework')">＋ 新增家務</button>
+        </div>
+      </div>
+    </details>
+
+    <!-- Accordion 2: 個人保養 (Clean list + add custom only) -->
+    <details class="accordion" id="accSelfcare">
+      <summary>
+        <span class="section-title">✨ 個人保養</span>
+        <div class="acc-right">
+          <span class="acc-badge" id="selfcareCountBadge">6 項</span>
+          <span class="acc-chevron">▾</span>
+        </div>
+      </summary>
+      <div class="acc-body">
+        <div id="selfcareListContainer"></div>
+        <div class="add-row">
+          <div class="add-inputs">
+            <input type="text" id="newCareTitle" class="text-input" placeholder="新增個人保養（如：洗化妝掃）" />
+            <select id="newCareCycle" class="select-input">
+              <option value="4">每週 1–2 次</option>
+              <option value="7">每週</option>
+              <option value="14">每 2 週</option>
+              <option value="18" selected>每 2–3 週</option>
+              <option value="30">每月</option>
+              <option value="45">每 1.5 月</option>
+            </select>
+          </div>
+          <button type="button" class="btn-soft" onclick="addTask('selfcare')">＋ 新增個人保養</button>
+        </div>
+      </div>
+    </details>
+
+    <!-- Accordion 3: 休閒活動 -->
+    <details class="accordion" id="accLeisure">
+      <summary>
+        <span class="section-title">🎯 休閒活動</span>
+        <div class="acc-right">
+          <span class="acc-badge" id="leisureBadge">YouTube 0/12</span>
+          <span class="acc-chevron">▾</span>
+        </div>
+      </summary>
+      <div class="acc-body">
+        <div class="hobby-chips" id="hobbyChips"></div>
+        <input type="text" id="leisureGoalInput" class="text-input" style="width:100%;" placeholder="設定目前目標..." oninput="saveLeisureGoal()" />
+        <div class="dots-grid" id="leisureDots"></div>
+        <div class="sprint-footer">
+          <button type="button" class="btn-soft" style="flex:1; background: var(--accent-soft); color: var(--accent); border-color: transparent;" onclick="completeLeisure()">完成目標，換下一樣 →</button>
+          <button type="button" class="btn-soft" onclick="resetLeisureDots()">重設</button>
+        </div>
+        <p class="sprint-history" id="leisureHistoryNote" style="display:none;"></p>
+      </div>
+    </details>
+
+    <!-- Accordion 4: 一週節奏 -->
+    <details class="accordion" id="accWeek">
+      <summary>
+        <span class="section-title">📅 一週節奏</span>
+        <div class="acc-right">
+          <span class="acc-chevron">▾</span>
+        </div>
+      </summary>
+      <div class="acc-body">
+        <div class="week-list" id="weekList"></div>
+      </div>
+    </details>
+
+    <!-- Accordion 5: 購物清單 -->
+    <details class="accordion" id="accShopping">
+      <summary>
+        <span class="section-title">🛒 購物清單</span>
+        <div class="acc-right">
+          <span class="acc-badge" id="shoppingCountBadge">0 項</span>
+          <span class="acc-chevron">▾</span>
+        </div>
+      </summary>
+      <div class="acc-body">
+        <div class="shop-toolbar" id="shopToolbar" style="display:none;">
+          <button type="button" class="reset-link" onclick="clearCheckedShopping()">清除已勾選</button>
+        </div>
+        <div id="shoppingListContainer"></div>
+        <div class="add-row">
+          <div class="add-inputs">
+            <input type="text" id="newShopInput" class="text-input" placeholder="輸入要買嘅嘢（如：紙巾、水果、洗潔精）" onkeydown="if(event.key==='Enter') addShoppingItem()" />
+          </div>
+          <button type="button" class="btn-soft" onclick="addShoppingItem()">＋ 加入購物清單</button>
+        </div>
+      </div>
+    </details>
+
+    <!-- Accordion 6: 雲端同步 (GitHub Secret Gist) -->
+    <details class="accordion" id="accSync">
+      <summary>
+        <span class="section-title">☁️ 雲端同步</span>
+        <div class="acc-right">
+          <span class="acc-badge" id="syncBadge">未連結</span>
+          <span class="acc-chevron">▾</span>
+        </div>
+      </summary>
+      <div class="acc-body">
+        <div class="sync-fields">
+          <div class="sync-label">GitHub Token（只開 gist 權限；第二部機可直接貼入配對碼）</div>
+          <input type="password" id="syncTokenInput" class="text-input" placeholder="貼上 ghp_... 或配對碼" autocomplete="off" oninput="handlePairingPaste()" />
+
+          <div class="sync-label">私密 Gist ID（第一部機留空會自動建立）</div>
+          <input type="text" id="syncGistInput" class="text-input" placeholder="留空會自動建立私密 Gist" autocomplete="off" />
+
+          <div class="sync-actions">
+            <button type="button" class="btn-soft" style="flex:1; background: var(--accent-soft); color: var(--accent); border-color: transparent;" onclick="connectAndSync()">連結並同步</button>
+            <button type="button" class="btn-soft" id="manualSyncBtn" style="display:none;" onclick="syncNow(true)">🔄 立即同步</button>
+          </div>
+          <div class="sync-actions" id="syncConnectedActions" style="display:none;">
+            <button type="button" class="btn-soft" style="flex:1;" id="copyPairingBtn" onclick="copyPairingCode()">📋 複製配對碼（給另一部機）</button>
+            <button type="button" class="btn-soft" onclick="disconnectSync()">中斷</button>
+          </div>
+        </div>
+        <p class="sync-status-msg" id="syncStatusMsg">未設定雲端同步（目前資料只存喺呢部機嘅瀏覽器）。</p>
+      </div>
+    </details>
+
+    <div class="footer-hint">
+      <button type="button" class="reset-link" id="copyAllBtn" onclick="copyAllText()" style="margin-bottom: 4px;">📋 一鍵複製全部文字</button>
+      <div id="footerSyncHint">所有紀錄自動儲存在本機瀏覽器</div>
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "calmLifePlanner_v3";
+    const SYNC_CONFIG_KEY = "calmLifePlanner_syncConfig_v1";
+    const GIST_FILENAME = "timeplanner-state.json";
+
+    const LEISURE_ITEMS = {
+      youtube: { name: "YouTube", icon: "📺", defaultGoal: "Harvard University《Justice》公開課" },
+      piano: { name: "學琴", icon: "🎹", defaultGoal: "雙手流暢彈完 1 首喜歡的歌" },
+      drums: { name: "打鼓", icon: "🥁", defaultGoal: "練熟 3 組基本 Groove 並跟完 1 首歌" },
+      drawing: { name: "畫畫", icon: "🎨", defaultGoal: "完成 3 幅小品或 10 頁速寫" },
+      japanese: { name: "日文", icon: "🇯🇵", defaultGoal: "完成教材 2 個單元＋跟讀短片" }
+    };
+    const LEISURE_ORDER = ["youtube", "piano", "drums", "drawing", "japanese"];
+
+    const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+    const DAY_NAMES = {
+      mon: "星期一", tue: "星期二", wed: "星期三",
+      thu: "星期四", fri: "星期五", sat: "星期六", sun: "星期日"
+    };
+
+    // Official Hong Kong General Holidays (GovHK 2026 & 2027)
+    const HK_HOLIDAYS = {
+      // 2026
+      "2026-01-01": "元旦",
+      "2026-02-17": "農曆年初一",
+      "2026-02-18": "農曆年初二",
+      "2026-02-19": "農曆年初三",
+      "2026-04-03": "耶穌受難節",
+      "2026-04-04": "耶穌受難節翌日",
+      "2026-04-06": "清明節翌日",
+      "2026-04-07": "復活節星期一翌日",
+      "2026-05-01": "勞動節",
+      "2026-05-25": "佛誕翌日",
+      "2026-06-19": "端午節",
+      "2026-07-01": "特區成立紀念日",
+      "2026-09-26": "中秋節翌日",
+      "2026-10-01": "國慶日",
+      "2026-10-19": "重陽節翌日",
+      "2026-12-25": "聖誕節",
+      "2026-12-26": "聖誕節後第一個周日",
+      // 2027
+      "2027-01-01": "元旦",
+      "2027-02-06": "農曆年初一",
+      "2027-02-08": "農曆年初三",
+      "2027-02-09": "農曆年初四",
+      "2027-03-26": "耶穌受難節",
+      "2027-03-27": "耶穌受難節翌日",
+      "2027-03-29": "復活節星期一",
+      "2027-04-05": "清明節",
+      "2027-05-01": "勞動節",
+      "2027-05-13": "佛誕",
+      "2027-06-09": "端午節",
+      "2027-07-01": "特區成立紀念日",
+      "2027-09-16": "中秋節翌日",
+      "2027-10-01": "國慶日",
+      "2027-10-08": "重陽節",
+      "2027-12-25": "聖誕節",
+      "2027-12-27": "聖誕節後第一個周日"
+    };
+
+    const HK_FIXED_HOLIDAYS = {
+      "01-01": "元旦",
+      "05-01": "勞動節",
+      "07-01": "特區成立紀念日",
+      "10-01": "國慶日",
+      "12-25": "聖誕節",
+      "12-26": "聖誕節後第一個周日"
+    };
+
+    function getHKHoliday(iso) {
+      if (HK_HOLIDAYS[iso]) return HK_HOLIDAYS[iso];
+      const mmdd = iso.slice(5);
+      return HK_FIXED_HOLIDAYS[mmdd] || null;
+    }
+
+    function getDateISOForDayKey(dayKey) {
+      const todayKey = getTodayKey();
+      if (dayKey === todayKey) return todayISO();
+      const targetIdx = DAY_KEYS.indexOf(dayKey);
+      const todayIdx = new Date().getDay();
+      const offset = (targetIdx - todayIdx + 7) % 7;
+      return addDaysISO(todayISO(), offset);
+    }
+
+    function getEffectiveDayRoutine(dayKey) {
+      const iso = getDateISOForDayKey(dayKey);
+      const holiday = getHKHoliday(iso);
+      const isWeekday = !["sat", "sun"].includes(dayKey);
+      if (holiday && isWeekday) {
+        return { tab: "long", routineId: "30A", badge: `公眾假期・30m` };
+      }
+      return DAY_ROUTINE_MAP[dayKey] || DAY_ROUTINE_MAP.mon;
+    }
+
+    const DAY_ROUTINE_MAP = {
+      mon: { tab: "short", routineId: "5A", badge: "5–10m・開肩＋拉筋" },
+      tue: { tab: "short", routineId: "5A", badge: "Pilates 日" },
+      wed: { tab: "short", routineId: "5B", badge: "5–10m・下肢拉筋" },
+      thu: { tab: "short", routineId: "5A", badge: "5–10m・開肩＋拉筋" },
+      fri: { tab: "short", routineId: "5B", badge: "5–10m・下肢拉筋" },
+      sat: { tab: "long", routineId: "30A", badge: "30m・雙腳線條" },
+      sun: { tab: "long", routineId: "30B", badge: "30m・改善寒背" }
+    };
+
+    const EXERCISE_SVGS = {
+      "pass-through": `
+        <svg viewBox="0 0 240 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="20" y1="102" x2="220" y2="102" stroke="var(--border)" stroke-width="2" stroke-linecap="round"/>
+          <!-- Side-view standing figure facing left -->
+          <circle cx="120" cy="40" r="7.5" stroke="var(--text)" stroke-width="3.5"/>
+          <line x1="120" y1="48" x2="120" y2="76" stroke="var(--text)" stroke-width="4.2" stroke-linecap="round"/>
+          <line x1="120" y1="76" x2="116" y2="100" stroke="var(--text)" stroke-width="4" stroke-linecap="round"/>
+          <line x1="120" y1="76" x2="124" y2="100" stroke="var(--text)" stroke-width="4" stroke-linecap="round"/>
+          <!-- Position 1: Front thighs (faded) -->
+          <line x1="120" y1="53" x2="90" y2="72" stroke="var(--text)" stroke-width="3.2" stroke-linecap="round" opacity="0.35"/>
+          <circle cx="88" cy="73" r="4" fill="var(--accent)" opacity="0.5"/>
+          <!-- Position 2: Overhead (solid) -->
+          <line x1="120" y1="53" x2="120" y2="20" stroke="var(--text)" stroke-width="3.8" stroke-linecap="round"/>
+          <circle cx="120" cy="18" r="4.5" fill="var(--accent)"/>
+          <!-- Position 3: Behind hips (faded) -->
+          <line x1="120" y1="53" x2="150" y2="72" stroke="var(--text)" stroke-width="3.2" stroke-linecap="round" opacity="0.35"/>
+          <circle cx="152" cy="73" r="4" fill="var(--accent)" opacity="0.5"/>
+          <!-- 180-degree overhead semicircle arc -->
+          <path d="M84 68 A38 38 0 0 1 156 68" stroke="var(--sage)" stroke-width="2" stroke-dasharray="3 3" fill="none"/>
+          <path d="M151 64 L157 69 L158 61" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M89 64 L83 69 L82 61" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="20" y="75" font-size="9.5" fill="var(--text-secondary)">① 身前大腿</text>
+          <text x="132" y="21" font-size="9.5" fill="var(--accent)" font-weight="600">② 舉過頭頂</text>
+          <text x="164" y="75" font-size="9.5" fill="var(--text-secondary)">③ 落去身後</text>
+          <text x="16" y="22" font-size="9" fill="var(--sage)">側面視角：180° 大圓弧</text>
+        </svg>`,
+
+      "band-pull": `
+        <svg viewBox="0 0 240 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="20" y1="102" x2="220" y2="102" stroke="var(--border)" stroke-width="2" stroke-linecap="round"/>
+          <!-- Upper body front view -->
+          <circle cx="120" cy="24" r="8.5" stroke="var(--text)" stroke-width="3.6"/>
+          <path d="M107 42 L133 42 L129 82 L111 82 Z" stroke="var(--text)" stroke-width="3.4" stroke-linejoin="round" fill="var(--surface-soft)"/>
+          <line x1="115" y1="82" x2="113" y2="100" stroke="var(--text)" stroke-width="3.8" stroke-linecap="round"/>
+          <line x1="125" y1="82" x2="127" y2="100" stroke="var(--text)" stroke-width="3.8" stroke-linecap="round"/>
+          <!-- Arms extended out to sides -->
+          <line x1="107" y1="46" x2="58" y2="48" stroke="var(--text)" stroke-width="4" stroke-linecap="round"/>
+          <line x1="133" y1="46" x2="182" y2="48" stroke="var(--text)" stroke-width="4" stroke-linecap="round"/>
+          <!-- Resistance band across chest -->
+          <line x1="58" y1="48" x2="182" y2="48" stroke="var(--accent)" stroke-width="3.2" stroke-linecap="round"/>
+          <!-- Outward pull arrows -->
+          <path d="M74 35 L52 35 M57 31 L52 35 L57 39" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M166 35 L188 35 M183 31 L188 35 L183 39" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="18" y="52" font-size="9.5" fill="var(--accent)" font-weight="600">彈力帶</text>
+          <text x="150" y="72" font-size="9.5" fill="var(--text-secondary)">平舉拉開</text>
+          <text x="150" y="85" font-size="9.5" fill="var(--text-secondary)">背後夾肩胛</text>
+        </svg>`,
+
+      "strap-hamstring": `
+        <svg viewBox="0 0 240 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Mat -->
+          <line x1="20" y1="98" x2="220" y2="98" stroke="var(--border)" stroke-width="3" stroke-linecap="round"/>
+          <!-- Supine body on mat -->
+          <circle cx="52" cy="86" r="8" stroke="var(--text)" stroke-width="3.6"/>
+          <line x1="62" y1="91" x2="128" y2="91" stroke="var(--text)" stroke-width="4.4" stroke-linecap="round"/>
+          <!-- Resting leg flat on mat -->
+          <line x1="128" y1="91" x2="200" y2="91" stroke="var(--text)" stroke-width="3.8" stroke-linecap="round" opacity="0.45"/>
+          <!-- Stretched leg raised straight up -->
+          <line x1="128" y1="91" x2="122" y2="24" stroke="var(--text)" stroke-width="4.2" stroke-linecap="round"/>
+          <line x1="122" y1="24" x2="112" y2="21" stroke="var(--text)" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Arms holding yoga strap -->
+          <path d="M74 90 L86 68 L98 56" stroke="var(--text)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Non-elastic yoga strap around foot -->
+          <path d="M98 56 L119 23 L102 58" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Gentle pull arrow toward head -->
+          <path d="M110 38 Q98 40 90 48" stroke="var(--sage)" stroke-width="2" stroke-dasharray="3 3"/>
+          <path d="M92 42 L89 49 L96 47" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="134" y="34" font-size="9.5" fill="var(--accent)" font-weight="600">無彈力瑜伽帶</text>
+          <text x="134" y="48" font-size="9.5" fill="var(--text-secondary)">腳伸直拉向自己</text>
+          <text x="34" y="70" font-size="9.5" fill="var(--text-secondary)">腰貼實墊</text>
+        </svg>`,
+
+      "half-splits": `
+        <svg viewBox="0 0 240 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="20" y1="98" x2="220" y2="98" stroke="var(--border)" stroke-width="3" stroke-linecap="round"/>
+          <!-- Back knee kneeling -->
+          <path d="M52 94 L82 94 L86 64" stroke="var(--text)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Front leg straight with flexed foot -->
+          <line x1="86" y1="64" x2="168" y2="93" stroke="var(--text)" stroke-width="4.2" stroke-linecap="round"/>
+          <line x1="168" y1="93" x2="171" y2="83" stroke="var(--text)" stroke-width="3.4" stroke-linecap="round"/>
+          <!-- Straight leaning torso -->
+          <line x1="86" y1="64" x2="124" y2="38" stroke="var(--text)" stroke-width="4.2" stroke-linecap="round"/>
+          <circle cx="133" cy="31" r="7.5" stroke="var(--text)" stroke-width="3.5"/>
+          <!-- Yoga blocks supporting hands -->
+          <rect x="112" y="74" width="18" height="22" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/>
+          <!-- Arm down to yoga block -->
+          <line x1="116" y1="45" x2="120" y2="74" stroke="var(--text)" stroke-width="3.6" stroke-linecap="round"/>
+          <!-- Spine straight arrow -->
+          <path d="M98 44 L118 30" stroke="var(--sage)" stroke-width="2" stroke-dasharray="3 3"/>
+          <text x="136" y="76" font-size="9.5" fill="var(--accent)" font-weight="600">雙手撐磚</text>
+          <text x="176" y="88" font-size="9.5" fill="var(--text-secondary)">勾腳尖</text>
+          <text x="48" y="42" font-size="9.5" fill="var(--sage)">背保持直</text>
+        </svg>`,
+
+      "figure-4": `
+        <svg viewBox="0 0 240 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="20" y1="98" x2="220" y2="98" stroke="var(--border)" stroke-width="3" stroke-linecap="round"/>
+          <!-- Supine body -->
+          <circle cx="50" cy="86" r="8" stroke="var(--text)" stroke-width="3.6"/>
+          <line x1="60" y1="91" x2="132" y2="91" stroke="var(--text)" stroke-width="4.4" stroke-linecap="round"/>
+          <!-- Bent supporting leg pulled toward chest -->
+          <path d="M132 91 L142 54 L176 54" stroke="var(--text)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Crossed ankle forming Figure-4 -->
+          <path d="M132 91 L118 68 L142 56" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Hands hugging thigh -->
+          <path d="M76 90 L108 78 L138 66" stroke="var(--text)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Pull arrow -->
+          <path d="M148 40 L124 44 M130 39 L124 44 L131 48" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="148" y="34" font-size="9.5" fill="var(--text-secondary)">翹腳成「4」字</text>
+          <text x="150" y="75" font-size="9.5" fill="var(--accent)" font-weight="600">輕抱拉向胸口</text>
+        </svg>`,
+
+      "calf-block": `
+        <svg viewBox="0 0 240 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="20" y1="100" x2="220" y2="100" stroke="var(--border)" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Yoga block -->
+          <rect x="114" y="84" width="30" height="16" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/>
+          <!-- Standing figure leaning slightly forward -->
+          <circle cx="116" cy="20" r="7.5" stroke="var(--text)" stroke-width="3.5"/>
+          <line x1="114" y1="28" x2="108" y2="58" stroke="var(--text)" stroke-width="4" stroke-linecap="round"/>
+          <!-- Supporting back leg -->
+          <line x1="108" y1="58" x2="88" y2="98" stroke="var(--text)" stroke-width="3.6" stroke-linecap="round" opacity="0.45"/>
+          <!-- Front leg on yoga block with heel dropping -->
+          <line x1="108" y1="58" x2="112" y2="96" stroke="var(--text)" stroke-width="4.2" stroke-linecap="round"/>
+          <line x1="112" y1="96" x2="127" y2="83" stroke="var(--text)" stroke-width="3.8" stroke-linecap="round"/>
+          <!-- Downward heel drop arrow -->
+          <path d="M100 80 L100 96 M96 91 L100 96 L104 91" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="150" y="95" font-size="9.5" fill="var(--accent)" font-weight="600">前掌踩磚</text>
+          <text x="36" y="89" font-size="9.5" fill="var(--sage)">腳跟輕沉</text>
+        </svg>`,
+
+      "cat-cow": `
+        <svg viewBox="0 0 240 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="20" y1="98" x2="220" y2="98" stroke="var(--border)" stroke-width="2.8" stroke-linecap="round"/>
+          <!-- Cat-Cow quadruped centered & clear -->
+          <circle cx="72" cy="54" r="7.5" stroke="var(--text)" stroke-width="3.5"/>
+          <path d="M82 56 Q114 34 146 56" stroke="var(--text)" stroke-width="4.4" stroke-linecap="round"/>
+          <path d="M82 56 Q114 72 146 56" stroke="var(--accent)" stroke-width="2.6" stroke-dasharray="4 3" stroke-linecap="round"/>
+          <line x1="86" y1="58" x2="86" y2="95" stroke="var(--text)" stroke-width="3.8" stroke-linecap="round"/>
+          <path d="M146 56 L146 95 L168 95" stroke="var(--text)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M114 26 L114 40 M109 31 L114 26 L119 31" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="130" y="30" font-size="9.5" fill="var(--sage)">呼氣拱背</text>
+          <text x="162" y="70" font-size="9.5" fill="var(--accent)" font-weight="600">吸氣塌腰</text>
+        </svg>`,
+
+      "child-pose": `
+        <svg viewBox="0 0 240 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="20" y1="98" x2="220" y2="98" stroke="var(--border)" stroke-width="2.8" stroke-linecap="round"/>
+          <!-- Child's pose centered -->
+          <path d="M52 95 L86 95 L68 68 L118 68" stroke="var(--text)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="130" cy="76" r="7.5" stroke="var(--text)" stroke-width="3.4"/>
+          <!-- Arms stretched far forward on mat -->
+          <line x1="118" y1="68" x2="196" y2="94" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+          <path d="M150 62 L182 74 M176 68 L182 74 L174 76" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="134" y="48" font-size="9.5" fill="var(--accent)" font-weight="600">雙手向前伸長</text>
+          <text x="40" y="54" font-size="9.5" fill="var(--text-secondary)">臀部坐向腳跟</text>
+        </svg>`,
+
+      "glute-bridge": `
+        <svg viewBox="0 0 240 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="20" y1="98" x2="220" y2="98" stroke="var(--border)" stroke-width="3" stroke-linecap="round"/>
+          <!-- Head & shoulders on mat -->
+          <circle cx="48" cy="88" r="7.5" stroke="var(--text)" stroke-width="3.5"/>
+          <!-- Lifted straight bridge line from shoulder to knee -->
+          <line x1="60" y1="93" x2="152" y2="54" stroke="var(--text)" stroke-width="4.5" stroke-linecap="round"/>
+          <!-- Shins down to flat feet -->
+          <line x1="152" y1="54" x2="164" y2="95" stroke="var(--text)" stroke-width="4.2" stroke-linecap="round"/>
+          <line x1="164" y1="95" x2="178" y2="95" stroke="var(--text)" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Arm flat on mat -->
+          <line x1="66" y1="94" x2="112" y2="94" stroke="var(--text)" stroke-width="3.2" stroke-linecap="round" opacity="0.6"/>
+          <!-- Resistance band loop above knees -->
+          <ellipse cx="141" cy="59" rx="5" ry="10" transform="rotate(-22 141 59)" stroke="var(--accent)" stroke-width="3" fill="none"/>
+          <!-- Upward hip lift arrow -->
+          <path d="M112 68 L112 46 M107 51 L112 46 L117 51" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="132" y="36" font-size="9.5" fill="var(--accent)" font-weight="600">彈力帶套膝上</text>
+          <text x="64" y="54" font-size="9.5" fill="var(--sage)">推起臀部</text>
+        </svg>`,
+
+      "clamshell": `
+        <svg viewBox="0 0 240 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="20" y1="98" x2="220" y2="98" stroke="var(--border)" stroke-width="3" stroke-linecap="round"/>
+          <!-- Side-lying torso -->
+          <circle cx="52" cy="84" r="7.5" stroke="var(--text)" stroke-width="3.5"/>
+          <line x1="62" y1="88" x2="122" y2="88" stroke="var(--text)" stroke-width="4.4" stroke-linecap="round"/>
+          <!-- Bottom bent leg resting -->
+          <path d="M122 88 L156 90 L132 95" stroke="var(--text)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
+          <!-- Top knee opening upward like clam -->
+          <path d="M122 88 L152 54 L134 94" stroke="var(--text)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Band stretched between knees -->
+          <line x1="149" y1="62" x2="152" y2="89" stroke="var(--accent)" stroke-width="3.2" stroke-linecap="round"/>
+          <!-- Opening arc arrow -->
+          <path d="M164 82 Q170 64 160 50" stroke="var(--sage)" stroke-width="2" stroke-dasharray="3 3"/>
+          <path d="M158 56 L159 49 L165 52" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="166" y="44" font-size="9.5" fill="var(--sage)">慢打開上膝</text>
+          <text x="168" y="76" font-size="9.5" fill="var(--accent)" font-weight="600">彈力帶</text>
+          <text x="40" y="64" font-size="9.5" fill="var(--text-secondary)">側躺曲膝</text>
+        </svg>`,
+
+      "side-leg-lift": `
+        <svg viewBox="0 0 240 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="16" y1="98" x2="224" y2="98" stroke="var(--border)" stroke-width="2.8" stroke-linecap="round"/>
+          <!-- Side-lying figure: head propped on bent bottom arm -->
+          <path d="M28 95 L44 82 L54 78" stroke="var(--text)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="56" cy="72" r="7.5" stroke="var(--text)" stroke-width="3.4"/>
+          <!-- Side torso + top hand braced on mat in front -->
+          <path d="M62 80 L118 88" stroke="var(--text)" stroke-width="5" stroke-linecap="round"/>
+          <path d="M76 82 L86 95" stroke="var(--text)" stroke-width="3" stroke-linecap="round"/>
+          <!-- Bottom leg resting flat -->
+          <line x1="118" y1="88" x2="202" y2="94" stroke="var(--text)" stroke-width="3.8" stroke-linecap="round" opacity="0.4"/>
+          <!-- Top leg lifting straight up (highlighted) -->
+          <line x1="118" y1="88" x2="192" y2="44" stroke="var(--accent)" stroke-width="4.4" stroke-linecap="round"/>
+          <!-- Upward arrow -->
+          <path d="M182 78 L182 54 M177 59 L182 54 L187 59" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="20" y="22" font-size="10" fill="var(--accent)" font-weight="600">① 收外側：側躺抬上面隻腳</text>
+          <text x="20" y="36" font-size="9" fill="var(--text-secondary)">側身瞓平、手枕住頭，上面隻腳伸直慢抬</text>
+        </svg>`,
+
+      "side-leg-inner": `
+        <svg viewBox="0 0 240 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="16" y1="98" x2="224" y2="98" stroke="var(--border)" stroke-width="2.8" stroke-linecap="round"/>
+          <!-- Side-lying figure: head propped on bent bottom arm -->
+          <path d="M28 95 L44 82 L54 78" stroke="var(--text)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="56" cy="72" r="7.5" stroke="var(--text)" stroke-width="3.4"/>
+          <path d="M62 80 L118 88" stroke="var(--text)" stroke-width="5" stroke-linecap="round"/>
+          <path d="M76 82 L86 95" stroke="var(--text)" stroke-width="3" stroke-linecap="round"/>
+          <!-- Top leg bent & stepped IN FRONT on mat (muted brown) -->
+          <path d="M118 88 L142 62 L152 95" stroke="var(--text)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+          <!-- Bottom leg straight & lifting UP off the mat (highlighted!) -->
+          <line x1="118" y1="88" x2="202" y2="70" stroke="var(--accent)" stroke-width="4.4" stroke-linecap="round"/>
+          <!-- Upward arrow under bottom ankle -->
+          <path d="M190 92 L190 76 M185 81 L190 76 L195 81" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="20" y="22" font-size="10" fill="var(--accent)" font-weight="600">② 收內側：上腳踩前，抬下面隻腳</text>
+          <text x="20" y="36" font-size="9" fill="var(--text-secondary)">上面隻腳屈膝踩喺前面地板，下面隻腳伸直離地抬起</text>
+        </svg>`,
+
+      "stick-squat": `
+        <svg viewBox="0 0 240 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="20" y1="100" x2="220" y2="100" stroke="var(--border)" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Vertical Pilates stick planted on floor -->
+          <line x1="144" y1="22" x2="144" y2="99" stroke="var(--accent)" stroke-width="3.6" stroke-linecap="round"/>
+          <!-- Squatting figure sitting hips back -->
+          <circle cx="104" cy="28" r="7.5" stroke="var(--text)" stroke-width="3.5"/>
+          <line x1="100" y1="36" x2="86" y2="66" stroke="var(--text)" stroke-width="4.2" stroke-linecap="round"/>
+          <!-- Arms holding vertical stick -->
+          <line x1="98" y1="44" x2="144" y2="46" stroke="var(--text)" stroke-width="3.6" stroke-linecap="round"/>
+          <!-- Bent legs -->
+          <path d="M86 66 L116 74 L112 98" stroke="var(--text)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Hip back arrow -->
+          <path d="M76 62 L58 70 M64 64 L58 70 L66 71" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="152" y="48" font-size="9.5" fill="var(--accent)" font-weight="600">輕扶長棍</text>
+          <text x="26" y="56" font-size="9.5" fill="var(--sage)">臀部向後坐</text>
+        </svg>`,
+
+      "donkey-kick": `
+        <svg viewBox="0 0 240 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="20" y1="98" x2="220" y2="98" stroke="var(--border)" stroke-width="3" stroke-linecap="round"/>
+          <!-- Quadruped torso -->
+          <circle cx="58" cy="54" r="7" stroke="var(--text)" stroke-width="3.4"/>
+          <line x1="68" y1="58" x2="124" y2="58" stroke="var(--text)" stroke-width="4.2" stroke-linecap="round"/>
+          <!-- Supporting arm & knee -->
+          <line x1="72" y1="58" x2="72" y2="95" stroke="var(--text)" stroke-width="3.8" stroke-linecap="round"/>
+          <path d="M124 58 L124 95 L140 95" stroke="var(--text)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+          <!-- Kicking leg extended straight back -->
+          <line x1="124" y1="58" x2="190" y2="42" stroke="var(--text)" stroke-width="4.2" stroke-linecap="round"/>
+          <!-- Band between thigh & kicking leg -->
+          <line x1="124" y1="74" x2="150" y2="52" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round"/>
+          <!-- Kick back arrow -->
+          <path d="M172 34 L196 28 M190 26 L196 28 L192 33" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="152" y="76" font-size="9.5" fill="var(--accent)" font-weight="600">彈力帶</text>
+          <text x="148" y="24" font-size="9.5" fill="var(--sage)">向後踢直</text>
+        </svg>`,
+
+      "band-w-pull": `
+        <svg viewBox="0 0 240 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Left: Top-down start position (forearms forward like holding a tray) -->
+          <text x="14" y="18" font-size="9.5" fill="var(--text-secondary)" font-weight="600">① 預備（俯視：掌心向上）</text>
+          <!-- Shoulders & head from above -->
+          <ellipse cx="62" cy="78" rx="26" ry="12" fill="var(--surface-soft)" stroke="var(--text)" stroke-width="3"/>
+          <circle cx="62" cy="78" r="9.5" fill="var(--surface)" stroke="var(--text)" stroke-width="3.2"/>
+          <!-- Elbows tucked at sides, forearms pointing forward -->
+          <line x1="38" y1="74" x2="38" y2="42" stroke="var(--text)" stroke-width="4" stroke-linecap="round"/>
+          <line x1="86" y1="74" x2="86" y2="42" stroke="var(--text)" stroke-width="4" stroke-linecap="round"/>
+          <!-- Band across hands -->
+          <line x1="38" y1="42" x2="86" y2="42" stroke="var(--accent)" stroke-width="3.2" stroke-linecap="round"/>
+          <text x="26" y="104" font-size="8.8" fill="var(--text-secondary)">前臂向前似捧餐盤</text>
+
+          <!-- Divider -->
+          <line x1="120" y1="22" x2="120" y2="100" stroke="var(--border)" stroke-width="1.2" stroke-dasharray="3 3"/>
+
+          <!-- Right: Top-down opened position (forearms swing outward like double doors) -->
+          <text x="130" y="18" font-size="9.5" fill="var(--accent)" font-weight="600">② 向左右拉開（似開門）</text>
+          <ellipse cx="180" cy="78" rx="26" ry="12" fill="var(--surface-soft)" stroke="var(--text)" stroke-width="3"/>
+          <circle cx="180" cy="78" r="9.5" fill="var(--surface)" stroke="var(--text)" stroke-width="3.2"/>
+          <!-- Elbows STILL glued at sides, forearms swung outward -->
+          <line x1="156" y1="74" x2="132" y2="54" stroke="var(--text)" stroke-width="4" stroke-linecap="round"/>
+          <line x1="204" y1="74" x2="228" y2="54" stroke="var(--text)" stroke-width="4" stroke-linecap="round"/>
+          <!-- Stretched resistance band -->
+          <line x1="132" y1="54" x2="228" y2="54" stroke="var(--accent)" stroke-width="3.2" stroke-linecap="round"/>
+          <!-- Outward swing arc arrows -->
+          <path d="M150 40 Q138 42 132 49" stroke="var(--sage)" stroke-width="2" fill="none"/>
+          <path d="M132 43 L131 50 L138 48" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M210 40 Q222 42 228 49" stroke="var(--sage)" stroke-width="2" fill="none"/>
+          <path d="M228 43 L229 50 L222 48" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="138" y="104" font-size="8.8" fill="var(--sage)">手肘全程夾實腰側</text>
+        </svg>`,
+
+      "prone-cobra": `
+        <svg viewBox="0 0 240 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="20" y1="96" x2="220" y2="96" stroke="var(--border)" stroke-width="3" stroke-linecap="round"/>
+          <!-- Lying face-down with chest slightly lifted -->
+          <circle cx="58" cy="64" r="7.5" stroke="var(--text)" stroke-width="3.5"/>
+          <path d="M66 72 Q96 86 128 91 L202 91" stroke="var(--text)" stroke-width="4.4" stroke-linecap="round"/>
+          <!-- Arms lifted off mat slightly -->
+          <path d="M80 78 L98 64 L118 70" stroke="var(--accent)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Gentle lift arrows -->
+          <path d="M58 50 L58 38 M54 42 L58 38 L62 42" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="78" y="42" font-size="9.5" fill="var(--sage)">胸口同雙臂微抬</text>
+          <text x="132" y="78" font-size="9.5" fill="var(--text-secondary)">雙腳貼實墊</text>
+        </svg>`,
+
+      "floor-angels": `
+        <svg viewBox="0 0 240 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Top-down mat rectangle -->
+          <rect x="34" y="12" width="172" height="88" rx="10" fill="var(--surface-soft)" stroke="var(--border)" stroke-width="1.8"/>
+          <!-- Top-down supine figure -->
+          <circle cx="120" cy="30" r="7.5" stroke="var(--text)" stroke-width="3.4"/>
+          <line x1="120" y1="38" x2="120" y2="74" stroke="var(--text)" stroke-width="4.2" stroke-linecap="round"/>
+          <line x1="120" y1="74" x2="112" y2="92" stroke="var(--text)" stroke-width="3.8" stroke-linecap="round"/>
+          <line x1="120" y1="74" x2="128" y2="92" stroke="var(--text)" stroke-width="3.8" stroke-linecap="round"/>
+          <!-- Goalpost arms sliding up/down -->
+          <path d="M120 46 L94 46 L94 26" stroke="var(--text)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M120 46 L146 46 L146 26" stroke="var(--text)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Slide up/down arrows -->
+          <path d="M80 54 L80 24 M76 28 L80 24 L84 28 M76 50 L80 54 L84 50" stroke="var(--sage)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M160 54 L160 24 M156 28 L160 24 L164 28 M156 50 L160 54 L164 50" stroke="var(--sage)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="166" y="76" font-size="9" fill="var(--text-secondary)">仰臥俯視</text>
+          <text x="42" y="76" font-size="9" fill="var(--sage)">貼地上下滑</text>
+        </svg>`,
+
+      "bridge-block": `
+        <svg viewBox="0 0 240 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="20" y1="98" x2="220" y2="98" stroke="var(--border)" stroke-width="3" stroke-linecap="round"/>
+          <!-- Bridge silhouette -->
+          <circle cx="48" cy="88" r="7.5" stroke="var(--text)" stroke-width="3.5"/>
+          <line x1="60" y1="93" x2="148" y2="54" stroke="var(--text)" stroke-width="4.4" stroke-linecap="round"/>
+          <line x1="148" y1="54" x2="160" y2="95" stroke="var(--text)" stroke-width="4.2" stroke-linecap="round"/>
+          <!-- Yoga block between knees -->
+          <rect x="136" y="42" width="16" height="22" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/>
+          <!-- Squeeze + lift cue -->
+          <path d="M110 68 L110 46 M105 51 L110 46 L115 51" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="158" y="54" font-size="9.5" fill="var(--accent)" font-weight="600">雙膝夾實瑜伽磚</text>
+          <text x="64" y="52" font-size="9.5" fill="var(--sage)">推起臀橋</text>
+        </svg>`,
+
+      "fish-block": `
+        <svg viewBox="0 0 240 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="20" y1="98" x2="220" y2="98" stroke="var(--border)" stroke-width="3" stroke-linecap="round"/>
+          <!-- Yoga block placed horizontally under upper back -->
+          <rect x="86" y="76" width="24" height="20" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/>
+          <!-- Supine body draped gently over yoga block opening chest -->
+          <circle cx="62" cy="82" r="7.5" stroke="var(--text)" stroke-width="3.5"/>
+          <path d="M70 84 Q96 62 124 88 L194 92" stroke="var(--text)" stroke-width="4.4" stroke-linecap="round"/>
+          <!-- Chest opening upward arc -->
+          <path d="M98 62 L98 44 M93 49 L98 44 L103 49" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="116" y="50" font-size="9.5" fill="var(--sage)">胸口自然打開</text>
+          <text x="118" y="72" font-size="9.5" fill="var(--accent)" font-weight="600">瑜伽磚墊肩胛下</text>
+        </svg>`,
+
+      "stick-twist": `
+        <svg viewBox="0 0 240 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="20" y1="102" x2="220" y2="102" stroke="var(--border)" stroke-width="2" stroke-linecap="round"/>
+          <!-- Pilates stick resting behind shoulders -->
+          <line x1="56" y1="44" x2="184" y2="44" stroke="var(--accent)" stroke-width="3.8" stroke-linecap="round"/>
+          <!-- Standing figure front view -->
+          <circle cx="120" cy="24" r="8" stroke="var(--text)" stroke-width="3.6"/>
+          <path d="M107 42 L133 42 L129 76 L111 76 Z" stroke="var(--text)" stroke-width="3.4" stroke-linejoin="round" fill="var(--surface-soft)"/>
+          <line x1="114" y1="76" x2="110" y2="100" stroke="var(--text)" stroke-width="3.8" stroke-linecap="round"/>
+          <line x1="126" y1="76" x2="130" y2="100" stroke="var(--text)" stroke-width="3.8" stroke-linecap="round"/>
+          <!-- Arms draped comfortably over stick ends -->
+          <path d="M107 44 L80 44 L76 54" stroke="var(--text)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M133 44 L160 44 L164 54" stroke="var(--text)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Left-right torso twist curved arrow -->
+          <path d="M84 66 Q120 78 156 66" stroke="var(--sage)" stroke-width="2" stroke-dasharray="3 3" fill="none"/>
+          <path d="M89 63 L83 66 L88 70" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M151 63 L157 66 L152 70" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="166" y="34" font-size="9.5" fill="var(--accent)" font-weight="600">長棍放肩後</text>
+          <text x="150" y="88" font-size="9.5" fill="var(--sage)">上身左右慢轉</text>
+          <text x="20" y="88" font-size="9.5" fill="var(--text-secondary)">盆骨保持向前</text>
+        </svg>`
+    };
+
+    const EXERCISE_ROUTINES = {
+      "5A": {
+        tab: "short",
+        shortLabel: "A・開肩＋拉 Hamstring",
+        daysLabel: "週一、四推薦",
+        moves: [
+          { id: "5a-1", illus: "pass-through", name: "長棍過頂繞肩", gear: "Pilates 長棍", rep: "10 次（慢做）", seconds: null, cue: "唔係喺頭頂搖！長棍拉長、雙手握到好闊，由①身前大腿 → ②直手舉過頭頂 → ③如果肩鬆就慢慢繞落身後再返前；如果握最闊都卡住／過唔到，舉到頭頂微後覺得胸口拉緊就停 2 秒返前，千祈唔好勉強硬拗或聳肩！" },
+          { id: "5a-2", illus: "band-pull", name: "彈力帶水平拉開", gear: "彈力帶（輕度）", rep: "12 次", seconds: null, cue: "用最輕／輕度帶！雙手與肩同高平舉拉開，全程沉肩唔好聳起膞頭；感覺背後兩塊肩胛骨輕輕夾埋，停 1 秒先慢放，唔好借手腕拗力。" },
+          { id: "5a-3", illus: "strap-hamstring", name: "仰臥瑜伽帶拉 Hamstring", gear: "瑜伽墊＋無彈力瑜伽帶", rep: "每邊 45 秒", seconds: 45, cue: "躺平、下背同臀部全程貼實墊唔好離地；瑜伽帶套住腳掌中間，呼氣慢慢拉向自己（太緊可微曲膝），拉到大腿後側微痠唔痛就保持姿勢、自然深呼吸（唔好憋氣）。" },
+          { id: "5a-4", illus: "half-splits", name: "半神猴式拉筋", gear: "瑜伽墊＋瑜伽磚", rep: "每邊 45 秒", seconds: 45, cue: "單膝跪墊、前腳伸直勾腳尖，雙手撐實瑜伽磚；最緊要保持背脊挺直唔好寒背，盆骨擺正唔歪向一邊，呼氣輕輕前傾拉到微痠即停。" }
+        ]
+      },
+      "5B": {
+        tab: "short",
+        shortLabel: "B・下肢深度拉筋",
+        daysLabel: "週三、五推薦",
+        moves: [
+          { id: "5b-1", illus: "strap-hamstring", name: "仰臥瑜伽帶拉 Hamstring（多角度）", gear: "瑜伽墊＋無彈力瑜伽帶", rep: "每邊 45 秒", seconds: 45, cue: "下背同臀部貼實墊唔離地：先直上拉 25 秒，再輕輕將腳微向外／內移少少各停 10 秒，拉鬆大腿後側唔同角度，全程唔好憋氣。" },
+          { id: "5b-2", illus: "figure-4", name: "穿針式拉臀（Figure-4）", gear: "瑜伽墊", rep: "每邊 45 秒", seconds: 45, cue: "躺平將腳踝放喺另一邊膝蓋上成「4」字，雙手抱大腿慢慢拉向胸口；頭同膊頭放鬆貼墊唔好聳起，感覺臀部外側拉鬆。" },
+          { id: "5b-3", illus: "calf-block", name: "瑜伽磚拉小腿", gear: "瑜伽磚", rep: "每邊 40 秒", seconds: 40, cue: "手可輕扶牆壁平衡，前腳掌踩實磚邊、膝蓋伸直唔鎖死；呼氣慢慢將腳跟向地下沉低，感覺小腿後方拉長微痠唔痛。" },
+          { id: "5b-4", illus: "cat-cow", name: "貓牛式", gear: "瑜伽墊", rep: "30 秒", seconds: 30, cue: "手腕喺膞頭正下方、膝蓋喺臀部正下方；吸氣輕塌腰望向前（打開胸口唔聳肩），呼氣由尾龍骨慢慢拱高背脊、望向肚臍。" },
+          { id: "5b-5", illus: "child-pose", name: "嬰兒式開胸", gear: "瑜伽墊", rep: "45 秒", seconds: 45, cue: "雙膝微開、臀部盡量坐向腳跟，雙手向前伸長指尖貼墊、額頭輕放地下；呼氣時感覺腋下同胸口慢慢向地下沉低放鬆。" }
+        ]
+      },
+      "30A": {
+        tab: "long",
+        shortLabel: "A・雙腳線條＋拉筋",
+        daysLabel: "週六推薦（新手零跳躍）",
+        moves: [
+          { id: "30a-1a", illus: "cat-cow", name: "熱身：貓牛式", gear: "瑜伽墊", rep: "45 秒", seconds: 45, cue: "手腕喺膞頭正下方、膝蓋喺臀部正下方；吸氣輕塌腰打開胸口（唔聳肩），呼氣慢慢拱高背脊望向肚臍，配合呼吸慢做。" },
+          { id: "30a-1b", illus: "stick-twist", name: "熱身：長棍轉體", gear: "Pilates 長棍", rep: "45 秒", seconds: 45, cue: "企直或盤腳坐，長棍橫放喺肩膊後面／上背（唔好壓住條頸），雙手輕搭兩邊打開胸口。盆骨同下半身保持望向前唔郁，呼氣時慢慢將上半身向右轉到微緊，停 1 秒，再慢慢轉去左邊，左右輪流慢轉就得。" },
+          { id: "30a-2", illus: "glute-bridge", name: "彈力帶臀橋", gear: "瑜伽墊＋彈力帶（中／輕度）", rep: "12 次 × 2 組", seconds: null, cue: "彈力帶套膝蓋上方，腳掌踩實、雙膝微向外頂開彈力帶（唔好內扣）；呼氣用臀部發力推起，頂端夾臀停 1 秒，留意唔好拗高下背。" },
+          { id: "30a-3", illus: "clamshell", name: "側躺彈力帶蚌式開合", gear: "瑜伽墊＋彈力帶（中／輕度）", rep: "每邊 12 次 × 2 組", seconds: null, cue: "側身曲膝、雙腳板貼埋一齊，彈力帶套膝上方；全程盆骨保持垂直唔好向後翻倒，呼氣慢慢打開上膝，頂端停 1 秒感受臀外側發力再慢合。" },
+          { id: "30a-4a", illus: "side-leg-lift", name: "Pilates 側躺外側抬腿", gear: "瑜伽墊", rep: "每邊 12 次 × 2 組", seconds: null, cue: "側身瞓直、下面手枕住頭、上面手扶胸前地下穩定；身體保持一直線唔好向後拗，呼氣慢慢抬高上腳約 45 度（腳尖望向前唔好朝天），慢抬慢落唔借慣性。" },
+          { id: "30a-4b", illus: "side-leg-inner", name: "Pilates 側躺內側抬腿", gear: "瑜伽墊", rep: "每邊 12 次 × 2 組", seconds: null, cue: "保持側身瞓穩，上面隻腳屈膝踩喺身前地下；下面隻腳保持伸直、勾起腳尖，呼氣慢慢離地向上抬起約 15–20 cm，停 1 秒感受大腿內側發力再慢放。" },
+          { id: "30a-5", illus: "stick-squat", name: "扶長棍慢深蹲", gear: "Pilates 長棍", rep: "10 次 × 2 組", seconds: null, cue: "雙腳闊過肩少少、腳尖微向外，雙手輕扶企直嘅長棍平衡；吸氣臀部向後坐（似坐矮凳），膝蓋對準腳尖唔好內扣，唔使蹲太低，呼氣腳跟踩實推返起身。" },
+          { id: "30a-6", illus: "donkey-kick", name: "跪姿彈力帶後踢", gear: "瑜伽墊＋彈力帶（輕／中度）", rep: "每邊 10 次 × 2 組", seconds: null, cue: "四足跪姿微收腹部，腰背保持平直唔好塌腰；呼氣慢慢將一隻腳向後踢直（唔使踢過高，避開借腰力），頂端夾臀停 1 秒再慢收。" },
+          { id: "30a-7a", illus: "strap-hamstring", name: "收操：仰臥瑜伽帶拉 Hamstring", gear: "瑜伽墊＋無彈力瑜伽帶", rep: "每邊 45 秒", seconds: 45, cue: "躺平、下背同臀部貼實墊唔離地；無彈力瑜伽帶套腳掌慢慢拉向自己（太緊可微曲膝），拉到微痠唔痛就保持姿勢、自然深呼吸（唔好憋氣）。" },
+          { id: "30a-7b", illus: "half-splits", name: "收操：半神猴式拉筋", gear: "瑜伽墊＋瑜伽磚", rep: "每邊 45 秒", seconds: 45, cue: "單膝跪墊、前腳伸直勾腳尖，雙手撐實瑜伽磚；保持背脊挺直唔寒背、盆骨擺正，呼氣輕輕前傾拉長腿部線條。" }
+        ]
+      },
+      "30B": {
+        tab: "long",
+        shortLabel: "B・改善寒背＋拉筋",
+        daysLabel: "週日推薦（體態修復）",
+        moves: [
+          { id: "30b-1a", illus: "pass-through", name: "長棍過頂繞肩", gear: "Pilates 長棍", rep: "10 次 × 2 組", seconds: null, cue: "唔係喺頭頂搖！長棍拉長、雙手握到好闊，由①身前大腿 → ②直手舉過頭頂 → ③肩鬆就慢慢繞落身後再返前；如果握最闊都卡住，舉到頭頂微後覺得拉緊就停 2 秒返前，唔好勉強硬拗或聳肩！" },
+          { id: "30b-1b", illus: "stick-twist", name: "長棍轉體（胸椎扭轉）", gear: "Pilates 長棍", rep: "每邊 8 次 × 2 組", seconds: null, cue: "企直或盤腳坐，長棍橫放喺肩膊後面／上背（唔好壓住條頸），雙手輕搭兩邊打開胸口。盆骨同下半身保持望向前唔郁，呼氣時慢慢將上半身向右轉到微緊，停 1 秒，再慢慢轉去左邊，左右輪流慢轉就得。" },
+          { id: "30b-2", illus: "band-pull", name: "彈力帶水平拉開", gear: "彈力帶（輕度）", rep: "12 次 × 2 組", seconds: null, cue: "用最輕／輕度帶！雙手與肩同高平舉拉開，全程沉肩唔聳肩；集中感受上背肩胛骨輕輕夾埋，停 1 秒先慢放，唔好靠手腕拗力。" },
+          { id: "30b-3", illus: "band-w-pull", name: "彈力帶 W 字外旋", gear: "彈力帶（輕度）", rep: "10 次 × 2 組", seconds: null, cue: "用最輕／輕度帶！上臂貼實腰側、屈手肘 90 度、掌心向上（似雙手向前捧住個餐盤握實彈力帶）。全程手肘夾實唔離腰，呼氣將兩隻前臂似「開雙門」咁向左右打開拉開彈力帶，停 1 秒感受膞頭後側微痠再慢合。" },
+          { id: "30b-4", illus: "prone-cobra", name: "俯臥背肌喚醒（微抬胸口）", gear: "瑜伽墊", rep: "8 次 × 2 組", seconds: null, cue: "趴喺墊上、額頭望向地下（唔好抬高頭壓條頸），雙腳貼實墊；呼氣用上背發力微抬胸口同雙臂，沉肩夾背停 2 秒再慢放低。" },
+          { id: "30b-5", illus: "floor-angels", name: "墊上天使（Floor Angels）", gear: "瑜伽墊", rep: "10 次 × 2 組", seconds: null, cue: "仰臥曲膝、微收肚臍令下背貼實墊（唔好離地拗腰），手背同手肘貼地下慢慢上下滑動；滑到邊度手腕開始離地就停喺嗰度。" },
+          { id: "30b-6", illus: "bridge-block", name: "臀橋夾瑜伽磚", gear: "瑜伽墊＋瑜伽磚", rep: "12 次 × 2 組", seconds: null, cue: "雙膝之間橫夾實瑜伽磚，呼氣推起臀部至肩、臀、膝成一直線（唔好拗腰），感覺大腿內側同臀部一齊收緊，停 1 秒慢落。" },
+          { id: "30b-7a", illus: "strap-hamstring", name: "收操：仰臥瑜伽帶拉 Hamstring", gear: "瑜伽墊＋無彈力瑜伽帶", rep: "每邊 45 秒", seconds: 45, cue: "躺平、下背同臀部貼實墊唔離地；無彈力瑜伽帶套腳掌慢慢拉向自己（太緊可微曲膝），拉到微痠唔痛就保持姿勢、自然深呼吸（唔好憋氣）。" },
+          { id: "30b-7b", illus: "fish-block", name: "收操：瑜伽磚墊胸開肩", gear: "瑜伽墊＋瑜伽磚", rep: "60 秒", seconds: 60, cue: "瑜伽磚用最矮嗰面橫墊喺上背肩胛骨正下方（唔好墊喺下腰！）；慢慢躺上去、頭自然落地（頸唔舒服可墊毛巾），雙手打開掌心向上深呼吸。" }
+        ]
+      }
+    };
+
+    const EXERCISE_CATALOG = [
+      {
+        group: "🦵 拉 Hamstring／下肢柔軟",
+        items: [
+          { illus: "strap-hamstring", name: "仰臥瑜伽帶拉 Hamstring", gear: "無彈力瑜伽帶", cue: "下背同臀部全程貼實墊唔離地，太緊可微曲膝，拉到微痠唔痛就保持姿勢、自然深呼吸（唔好憋氣）。" },
+          { illus: "half-splits", name: "半神猴式拉筋", gear: "瑜伽磚", cue: "雙手撐磚保持背脊挺直唔寒背，盆骨擺正唔歪向一邊，前腳勾腳尖輕輕前傾。" },
+          { illus: "figure-4", name: "穿針式拉臀（Figure-4）", gear: "瑜伽墊", cue: "翹腳成「4」字輕抱大腿，頭同膊頭放鬆貼墊唔聳起，放鬆臀部外側。" },
+          { illus: "calf-block", name: "瑜伽磚拉小腿", gear: "瑜伽磚", cue: "前腳掌踩實磚邊、膝蓋伸直唔鎖死，手扶牆慢慢沉低腳跟拉長小腿。" }
+        ]
+      },
+      {
+        group: "🧍 改善寒背／圓肩（摺膞頭）",
+        items: [
+          { illus: "pass-through", name: "長棍過頂繞肩", gear: "Pilates 長棍", cue: "長棍拉長闊握，由身前直手舉過頭頂：肩鬆可繞落身後再返前；如果卡住就舉到頭頂微後停 2 秒返前，唔好勉強硬拗或聳肩。" },
+          { illus: "stick-twist", name: "長棍轉體（胸椎扭轉）", gear: "Pilates 長棍", cue: "長棍放肩後（唔壓頸）打開胸口。盆骨同下半身保持望向前唔郁，呼氣慢慢左右轉上身，轉到微緊停 1 秒再換邊。" },
+          { illus: "band-pull", name: "彈力帶水平拉開", gear: "彈力帶（輕度）", cue: "用最輕／輕度帶，與肩同高平舉拉開，全程沉肩唔聳肩，背後肩胛骨夾埋停 1 秒慢放。" },
+          { illus: "band-w-pull", name: "彈力帶 W 字外旋", gear: "彈力帶（輕度）", cue: "用輕度帶，掌心向上屈手肘 90 度似捧餐盤，手肘全程夾實腰側，前臂似「開雙門」向左右拉開彈力帶，針對改善圓肩。" },
+          { illus: "prone-cobra", name: "俯臥背肌喚醒", gear: "瑜伽墊", cue: "額頭望向地下唔抬頭壓頸，雙腳貼墊，用上背發力微抬胸口同雙臂停 2 秒。" },
+          { illus: "floor-angels", name: "墊上天使（Floor Angels）", gear: "瑜伽墊", cue: "仰臥微收肚臍令下背貼實墊，手背貼地慢慢上下滑動，滑到手腕快離地即停。" },
+          { illus: "fish-block", name: "瑜伽磚墊胸開肩", gear: "瑜伽磚", cue: "用磚最矮面橫墊肩胛骨正下方（唔好墊下腰），雙手打開掌心向上深呼吸放鬆。" }
+        ]
+      },
+      {
+        group: "✨ 收緊雙腳線條（新手零跳躍）",
+        items: [
+          { illus: "glute-bridge", name: "彈力帶臀橋", gear: "彈力帶（中／輕度）", cue: "雙膝微向外頂開彈力帶（唔內扣），用臀部推起停 1 秒，唔好拗高下背。" },
+          { illus: "bridge-block", name: "臀橋夾瑜伽磚", gear: "瑜伽磚", cue: "雙膝全程夾實瑜伽磚推起至一直線（唔拗腰），專門收緊大腿內側鬆肉。" },
+          { illus: "clamshell", name: "側躺彈力帶蚌式開合", gear: "彈力帶（中／輕度）", cue: "側身曲膝、雙腳板貼埋，盆骨保持垂直唔向後翻倒，慢打開上膝停 1 秒。" },
+          { illus: "side-leg-lift", name: "Pilates 側躺外側抬腿", gear: "瑜伽墊", cue: "側身瞓直唔向後拗，腳尖望向前（唔朝天），慢抬上腳約 45 度唔借慣性。" },
+          { illus: "side-leg-inner", name: "Pilates 側躺內側抬腿", gear: "瑜伽墊", cue: "上腳屈膝踩身前，下腳伸直勾腳尖離地抬起 15–20 cm，停 1 秒感受大腿內側發力。" },
+          { illus: "stick-squat", name: "扶長棍慢深蹲", gear: "Pilates 長棍", cue: "輕扶長棍臀部向後坐，膝蓋對準腳尖唔內扣，唔使蹲太低，腳跟踩實推返起身。" },
+          { illus: "donkey-kick", name: "跪姿彈力帶後踢", gear: "彈力帶（輕／中度）", cue: "微收腹部腰背平直唔塌腰，慢慢向後踢直（唔踢過高借腰力），頂端夾臀停 1 秒。" }
+        ]
+      }
+    ];
+
+    function formatISO(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function todayISO() {
+      return formatISO(new Date());
+    }
+
+    function addDaysISO(baseISO, days) {
+      const parts = baseISO.split("-").map(Number);
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      d.setDate(d.getDate() + days);
+      return formatISO(d);
+    }
+
+    function diffDays(fromISO, toISO) {
+      const a = fromISO.split("-").map(Number);
+      const b = toISO.split("-").map(Number);
+      const d1 = new Date(a[0], a[1] - 1, a[2]);
+      const d2 = new Date(b[0], b[1] - 1, b[2]);
+      return Math.round((d2 - d1) / 86400000);
+    }
+
+    function nextWeekdayISO(targetDayIndex, minDaysAhead = 1) {
+      const d = new Date();
+      d.setDate(d.getDate() + minDaysAhead);
+      while (d.getDay() !== targetDayIndex) {
+        d.setDate(d.getDate() + 1);
+      }
+      return formatISO(d);
+    }
+
+    function formatShortDate(iso) {
+      const parts = iso.split("-").map(Number);
+      return `${parts[1]}/${parts[2]}`;
+    }
+
+    function cycleLabel(days) {
+      if (days <= 4) return "每週 1–2 次";
+      if (days === 7) return "每週";
+      if (days === 10) return "約每 10 天";
+      if (days === 14) return "每 2 週";
+      if (days === 18) return "每 2–3 週";
+      if (days === 21) return "每 3 週";
+      if (days === 30) return "每月";
+      if (days === 45) return "每 1.5 月";
+      if (days === 90) return "每 3 個月";
+      if (days === 180) return "每半年";
+      return `每 ${days} 天`;
+    }
+
+    function getTodayKey() {
+      return DAY_KEYS[new Date().getDay()];
+    }
+
+    function createDefaultTasks() {
+      const t = todayISO();
+      const wed = nextWeekdayISO(3, 0);
+      const sat = nextWeekdayISO(6, 0);
+      const sun = nextWeekdayISO(0, 0);
+
+      return {
+        housework: [
+          { id: "hw-laundry-wed", group: "日常高頻", title: "平日洗衫＋晾衫", cycleDays: 7, nextDue: wed, preferWeekday: 3, scheduleTag: "每週（一至四）" },
+          { id: "hw-laundry-sat", group: "日常高頻", title: "週末洗晒所有衫", cycleDays: 7, nextDue: sat, preferWeekday: 6, scheduleTag: "每週（六）" },
+          { id: "hw-sheets", group: "日常高頻", title: "換及洗床單、枕套及浴巾", cycleDays: 7, nextDue: sun, preferWeekday: 0, scheduleTag: "每週（日）" },
+          { id: "hw-floor", group: "日常高頻", title: "全屋吸塵拖地", cycleDays: 7, nextDue: sat, preferWeekday: 6, scheduleTag: "每週（六）" },
+          { id: "hw-bathroom", group: "日常高頻", title: "洗廁所", cycleDays: 7, nextDue: sat, preferWeekday: 6, scheduleTag: "每週（六）" },
+
+          { id: "hw-ac-filter", group: "隔塵網與洗衣機", title: "洗冷氣／抽濕機／風扇隔塵網", cycleDays: 30, nextDue: sat, preferWeekday: 6 },
+          { id: "hw-washer", group: "隔塵網與洗衣機", title: "清洗衣機隔層網＋洗洗衣機筒", cycleDays: 30, nextDue: addDaysISO(sat, 14), preferWeekday: 6 },
+
+          { id: "hw-limescale", group: "除水漬與去垢", title: "浴室玻璃及水龍頭除水漬", cycleDays: 21, nextDue: addDaysISO(sat, 7), preferWeekday: 6 },
+          { id: "hw-drain", group: "除水漬與去垢", title: "清去水位毛髮", cycleDays: 21, nextDue: addDaysISO(sat, 14), preferWeekday: 6 },
+          { id: "hw-kettle", group: "除水漬與去垢", title: "電熱水壺除水垢", cycleDays: 21, nextDue: addDaysISO(sat, 14), preferWeekday: 6 },
+
+          { id: "hw-fridge", group: "換 Filter 與深層清潔", title: "抹雪櫃內部及廚房小家電", cycleDays: 30, nextDue: addDaysISO(sat, 21), preferWeekday: 6 },
+          { id: "hw-water-filter", group: "換 Filter 與深層清潔", title: "檢查／更換濾水器濾芯", cycleDays: 90, nextDue: addDaysISO(sat, 28), preferWeekday: 6 },
+          { id: "hw-air-filter", group: "換 Filter 與深層清潔", title: "檢查／更換空氣清新機 Filter", cycleDays: 180, nextDue: addDaysISO(sat, 56), preferWeekday: 6 }
+        ],
+        selfcare: [
+          { id: "sc-mask", group: "日常保養", title: "敷 Mask", cycleDays: 4, nextDue: t, preferWeekday: null },
+          { id: "sc-hairmask", group: "週末保養", title: "護髮膜", cycleDays: 7, nextDue: sun, preferWeekday: 0 },
+          { id: "sc-bodyscrub", group: "週末保養", title: "身體去角質", cycleDays: 7, nextDue: sun, preferWeekday: 0 },
+          { id: "sc-nails", group: "週末保養", title: "剪手／腳指甲", cycleDays: 10, nextDue: sun, preferWeekday: 0 },
+          { id: "sc-brows", group: "週末保養", title: "修眉毛", cycleDays: 14, nextDue: sun, preferWeekday: 0 },
+          { id: "sc-facial", group: "定期保養", title: "做 Facial", cycleDays: 18, nextDue: addDaysISO(sat, 7), preferWeekday: 6 },
+          { id: "sc-haircut", group: "定期保養", title: "剪頭髮", cycleDays: 45, nextDue: addDaysISO(sat, 21), preferWeekday: 6 }
+        ]
+      };
+    }
+
+    function createDefaultState() {
+      const defaults = createDefaultTasks();
+      return {
+        otMode: false,
+        selectedDay: getTodayKey(),
+        activeLeisure: "youtube",
+        goals: {
+          youtube: LEISURE_ITEMS.youtube.defaultGoal,
+          piano: LEISURE_ITEMS.piano.defaultGoal,
+          drums: LEISURE_ITEMS.drums.defaultGoal,
+          drawing: LEISURE_ITEMS.drawing.defaultGoal,
+          japanese: LEISURE_ITEMS.japanese.defaultGoal
+        },
+        sessions: {
+          youtube: Array(12).fill(false),
+          piano: Array(12).fill(false),
+          drums: Array(12).fill(false),
+          drawing: Array(12).fill(false),
+          japanese: Array(12).fill(false)
+        },
+        leisureHistory: [],
+        dailyStatusDate: todayISO(),
+        dailyStatus: {}, // { [itemId]: "done" | "postponed" }
+        housework: defaults.housework,
+        selfcare: defaults.selfcare,
+        shoppingList: [],
+        updatedAt: 0
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const base = createDefaultState();
+        const isSameDay = parsed.dailyStatusDate === todayISO();
+        const wed = nextWeekdayISO(3, 0);
+        const sat = nextWeekdayISO(6, 0);
+        const sun = nextWeekdayISO(0, 0);
+        const loadedHousework = Array.isArray(parsed.housework) ? parsed.housework : base.housework;
+        const migratedHousework = loadedHousework.flatMap((item) => {
+          if (item.id === "hw-laundry") {
+            return [
+              { id: "hw-laundry-wed", group: "日常高頻", title: "平日洗衫＋晾衫", cycleDays: 7, nextDue: wed, preferWeekday: 3, scheduleTag: "每週（一至四）" },
+              { id: "hw-laundry-sat", group: "日常高頻", title: "週末洗晒所有衫", cycleDays: 7, nextDue: sat, preferWeekday: 6, scheduleTag: "每週（六）" }
+            ];
+          }
+          if (item.id === "hw-sheets" && item.scheduleTag !== "每週（日）") {
+            return [{ ...item, title: "換及洗床單、枕套及浴巾", cycleDays: 7, nextDue: sun, preferWeekday: 0, scheduleTag: "每週（日）" }];
+          }
+          if (item.id === "hw-floor" && item.title.includes("洗廁所")) {
+            return [
+              { ...item, id: "hw-floor", title: "全屋吸塵拖地", preferWeekday: 6, scheduleTag: "每週（六）" },
+              { ...item, id: "hw-bathroom", title: "洗廁所", preferWeekday: 6, scheduleTag: "每週（六）" }
+            ];
+          }
+          if (item.id === "hw-floor" && !item.scheduleTag) {
+            return [{ ...item, preferWeekday: 6, scheduleTag: "每週（六）" }];
+          }
+          if (item.id === "hw-bathroom" && !item.scheduleTag) {
+            return [{ ...item, preferWeekday: 6, scheduleTag: "每週（六）" }];
+          }
+          if (item.id === "hw-drain" && item.title.includes("電熱水壺")) {
+            return [
+              { ...item, id: "hw-drain", title: "清去水位毛髮", preferWeekday: 6 },
+              { ...item, id: "hw-kettle", title: "電熱水壺除水垢", preferWeekday: 6 }
+            ];
+          }
+          return [item];
+        });
+        const loadedSelfcare = Array.isArray(parsed.selfcare) ? parsed.selfcare : base.selfcare;
+        const migratedSelfcare = loadedSelfcare.flatMap((item) => {
+          if (item.id === "sc-scrub") {
+            return [
+              { ...item, id: "sc-hairmask", title: "護髮膜" },
+              { ...item, id: "sc-bodyscrub", title: "身體去角質" }
+            ];
+          }
+          return [item];
+        });
+        return {
+          ...base,
+          ...parsed,
+          selectedDay: getTodayKey(),
+          goals: { ...base.goals, ...(parsed.goals || {}) },
+          sessions: { ...base.sessions, ...(parsed.sessions || {}) },
+          dailyStatusDate: todayISO(),
+          dailyStatus: isSameDay && parsed.dailyStatus ? parsed.dailyStatus : {},
+          housework: migratedHousework,
+          selfcare: migratedSelfcare,
+          shoppingList: Array.isArray(parsed.shoppingList) ? parsed.shoppingList : [],
+          leisureHistory: Array.isArray(parsed.leisureHistory) ? parsed.leisureHistory : [],
+          updatedAt: typeof parsed.updatedAt === "number" ? parsed.updatedAt : 0
+        };
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    let state = loadState();
+
+    function saveState(skipCloudPush = false) {
+      if (!skipCloudPush) {
+        state.updatedAt = Date.now();
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      if (!skipCloudPush) {
+        scheduleCloudPush();
+      }
+    }
+
+    function getActiveLeisureTitle(isDeep = false) {
+      const key = state.activeLeisure;
+      const item = LEISURE_ITEMS[key] || LEISURE_ITEMS.youtube;
+      const goal = (state.goals[key] || item.defaultGoal).trim();
+      const dur = isDeep ? "（60–90 分鐘）" : "（45 分鐘）";
+      if (key === "youtube") {
+        return `睇 ${goal}${dur}`;
+      }
+      return `${item.name}：${goal}${dur}`;
+    }
+
+    function getDayMeta(dayKey) {
+      const item = LEISURE_ITEMS[state.activeLeisure] || LEISURE_ITEMS.youtube;
+      const lName = `${item.icon} ${item.name}`;
+      const iso = getDateISOForDayKey(dayKey);
+      const holiday = getHKHoliday(iso);
+      const isWeekday = !["sat", "sun"].includes(dayKey);
+
+      if (holiday && isWeekday) {
+        return {
+          tag: `假期・${holiday}`,
+          holiday,
+          summary: `${holiday}放假・運動 30 分鐘・${lName}・睇書`,
+          tasks: [
+            { id: `d-hol-${iso}-sport`, section: "personal", title: "運動 30 分鐘（A・雙腳線條＋拉筋）", routineId: "30A" },
+            { id: `d-hol-${iso}-leisure`, section: "personal", title: getActiveLeisureTitle(true) },
+            { id: `d-hol-${iso}-read`, section: "personal", title: "睇書 15 分鐘" }
+          ]
+        };
+      }
+
+      const map = {
+        mon: {
+          tag: "平穩起步",
+          summary: `開肩＋拉筋・微家務・${lName}・睇書`,
+          tasks: [
+            { id: "d-mon-stretch", section: "personal", title: "5–10 分鐘拉筋（A・開肩＋拉 Hamstring）", routineId: "5A" },
+            { id: "d-mon-leisure", section: "personal", title: getActiveLeisureTitle(false) },
+            { id: "d-mon-read", section: "personal", title: "睇書 15 分鐘" },
+            { id: "d-mon-chore", section: "housework", title: "放工 10 分鐘微家務（執枱／清垃圾）" }
+          ]
+        },
+        tue: {
+          tag: "Pilates 日",
+          summary: "Pilates 1 小時・睇書",
+          tasks: [
+            { id: "d-tue-pilates", section: "personal", title: "Pilates（1 小時・帶齊裝備）" },
+            { id: "d-tue-read", section: "personal", title: "睇書 15 分鐘" }
+          ]
+        },
+        wed: {
+          tag: "週中平衡",
+          summary: `下肢拉筋・洗衫・微家務・${lName}・睇書`,
+          tasks: [
+            { id: "d-wed-stretch", section: "personal", title: "5–10 分鐘拉筋（B・下肢深度拉筋）", routineId: "5B" },
+            { id: "d-wed-leisure", section: "personal", title: getActiveLeisureTitle(false) },
+            { id: "d-wed-read", section: "personal", title: "睇書 15 分鐘" },
+            { id: "d-wed-chore", section: "housework", title: "放工 10 分鐘微家務（摺衫／抹枱）" }
+          ]
+        },
+        thu: {
+          tag: "穩定推進",
+          summary: `開肩＋拉筋・微家務・${lName}・睇書`,
+          tasks: [
+            { id: "d-thu-stretch", section: "personal", title: "5–10 分鐘拉筋（A・開肩＋拉 Hamstring）", routineId: "5A" },
+            { id: "d-thu-leisure", section: "personal", title: getActiveLeisureTitle(false) },
+            { id: "d-thu-read", section: "personal", title: "睇書 15 分鐘" },
+            { id: "d-thu-chore", section: "housework", title: "放工 10 分鐘微家務（記低週末補貨）" }
+          ]
+        },
+        fri: {
+          tag: "放鬆彈性",
+          summary: "下肢拉筋・睇書",
+          tasks: [
+            { id: "d-fri-stretch", section: "personal", title: "5–10 分鐘拉筋（B・下肢深度拉筋）", routineId: "5B" },
+            { id: "d-fri-read", section: "personal", title: "睇書 15 分鐘" }
+          ]
+        },
+        sat: {
+          tag: holiday ? `假期・${holiday}` : "運動＋清務",
+          holiday,
+          summary: (holiday ? `${holiday}・` : "") + "運動 30 分鐘（雙腳線條）・洗晒衫・週末清務・睇書",
+          tasks: [
+            { id: "d-sat-sport", section: "personal", title: "運動 30 分鐘（A・雙腳線條＋拉筋）", routineId: "30A" },
+            { id: "d-sat-read", section: "personal", title: "睇書 15 分鐘" },
+            { id: "d-sat-shop", section: "housework", title: "買日用品／採購補貨" }
+          ]
+        },
+        sun: {
+          tag: "深度充電",
+          summary: `換洗床單・${lName}・運動 30 分鐘（改善寒背）・個人保養・睇書`,
+          tasks: [
+            { id: "d-sun-leisure", section: "personal", title: getActiveLeisureTitle(true) },
+            { id: "d-sun-walk", section: "personal", title: "運動 30 分鐘（B・改善寒背＋拉筋）", routineId: "30B" },
+            { id: "d-sun-read", section: "personal", title: "睇書 15 分鐘" },
+            { id: "d-sun-prep", section: "housework", title: "執好星期一上班袋" }
+          ]
+        }
+      };
+
+      return map[dayKey] || map.mon;
+    }
+
+    function toggleOT() {
+      state.otMode = !state.otMode;
+      saveState();
+      renderAll();
+    }
+
+    function selectDay(dayKey) {
+      state.selectedDay = dayKey;
+      syncExerciseToDay(dayKey);
+      renderToday();
+      renderExercise();
+      renderWeekList();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* Actions for Today's unified list */
+    function handleDailyAction(itemId, action) {
+      if (state.dailyStatus[itemId] === action) {
+        delete state.dailyStatus[itemId];
+      } else {
+        state.dailyStatus[itemId] = action;
+      }
+      saveState();
+      renderToday();
+    }
+
+    function completePeriodicTask(listKey, taskId) {
+      const task = state[listKey].find((t) => t.id === taskId);
+      if (!task) return;
+      const t = todayISO();
+      task.nextDue = addDaysISO(t, task.cycleDays);
+      saveState();
+      renderAll();
+    }
+
+    function postponePeriodicTask(listKey, taskId) {
+      const task = state[listKey].find((t) => t.id === taskId);
+      if (!task) return;
+      const t = todayISO();
+      const isFuture = diffDays(t, task.nextDue) > 0;
+
+      // Special rule for weekday laundry: Wed -> Thu (+1 day), avoid Friday -> jump to next Wed
+      if (task.id === "hw-laundry-wed") {
+        const currentDow = new Date().getDay();
+        if (!isFuture && currentDow >= 1 && currentDow <= 3) {
+          task.nextDue = addDaysISO(t, 1); // Push to next weekday (Tue/Wed/Thu), never Fri
+        } else {
+          task.nextDue = nextWeekdayISO(3, 2);
+        }
+      } else if (task.preferWeekday === null || task.cycleDays <= 4) {
+        const base = isFuture ? task.nextDue : t;
+        task.nextDue = addDaysISO(base, 3);
+      } else if (isFuture) {
+        task.nextDue = addDaysISO(task.nextDue, 7);
+      } else {
+        const targetDay = typeof task.preferWeekday === "number"
+          ? task.preferWeekday
+          : (listKey === "selfcare" ? 0 : 6);
+        task.nextDue = nextWeekdayISO(targetDay, 2);
+      }
+      saveState();
+      renderAll();
+    }
+
+    /* Add / Delete in 定期家務排程 & 個人保養 */
+    function addTask(listKey) {
+      const titleInput = document.getElementById(listKey === "housework" ? "newChoreTitle" : "newCareTitle");
+      const cycleInput = document.getElementById(listKey === "housework" ? "newChoreCycle" : "newCareCycle");
+      const title = titleInput.value.trim();
+      if (!title) return;
+
+      const cycleDays = Number(cycleInput.value) || 30;
+      const preferWeekend = cycleDays >= 7;
+      const targetDay = listKey === "selfcare" ? 0 : 6;
+      const nextDue = preferWeekend ? nextWeekdayISO(targetDay, 0) : todayISO();
+
+      state[listKey].push({
+        id: `${listKey}-${Date.now()}`,
+        group: "自訂項目",
+        title,
+        cycleDays,
+        nextDue,
+        preferWeekday: preferWeekend ? targetDay : null,
+        custom: true
+      });
+
+      titleInput.value = "";
+      saveState();
+      renderAll();
+    }
+
+    function deleteTask(listKey, taskId) {
+      state[listKey] = state[listKey].filter((t) => t.id !== taskId);
+      saveState();
+      renderAll();
+    }
+
+    /* Leisure Activity Controls */
+    function selectLeisure(key) {
+      state.activeLeisure = key;
+      saveState();
+      renderAll();
+    }
+
+    function saveLeisureGoal() {
+      const val = document.getElementById("leisureGoalInput").value;
+      state.goals[state.activeLeisure] = val;
+      saveState();
+      renderToday();
+    }
+
+    function toggleLeisureDot(idx) {
+      state.sessions[state.activeLeisure][idx] = !state.sessions[state.activeLeisure][idx];
+      saveState();
+      renderLeisure();
+    }
+
+    function resetLeisureDots() {
+      state.sessions[state.activeLeisure] = Array(12).fill(false);
+      saveState();
+      renderLeisure();
+    }
+
+    function completeLeisure() {
+      const key = state.activeLeisure;
+      const item = LEISURE_ITEMS[key];
+      const goal = (state.goals[key] || item.defaultGoal).trim();
+      state.leisureHistory.unshift(`${item.icon} ${item.name}：${goal}（${formatShortDate(todayISO())}）`);
+      if (state.leisureHistory.length > 5) state.leisureHistory = state.leisureHistory.slice(0, 5);
+
+      state.sessions[key] = Array(12).fill(false);
+      state.activeLeisure = LEISURE_ORDER[(LEISURE_ORDER.indexOf(key) + 1) % LEISURE_ORDER.length];
+      saveState();
+      renderAll();
+    }
+
+    /* Rendering */
+    function renderTheme() {
+      document.body.classList.toggle("ot-mode", state.otMode);
+      document.getElementById("otToggleLabel").textContent = state.otMode ? "☀️ 返正常日" : "🌙 OT 放空";
+      const meta = document.getElementById("themeColorMeta");
+      if (meta) meta.setAttribute("content", state.otMode ? "#1F222A" : "#FAF8F5");
+    }
+
+    function getDuePeriodicItemsForSelectedDay() {
+      const t = todayISO();
+      const isViewingToday = state.selectedDay === getTodayKey();
+      const targetDayIndex = DAY_KEYS.indexOf(state.selectedDay);
+
+      // Compute date of the selected day in current/upcoming week for preview
+      const todayIdx = new Date().getDay();
+      const offset = isViewingToday ? 0 : (targetDayIndex - todayIdx + 7) % 7;
+      const refISO = addDaysISO(t, offset);
+
+      const due = [];
+      ["housework", "selfcare"].forEach((listKey) => {
+        state[listKey].forEach((task) => {
+          const diff = diffDays(refISO, task.nextDue);
+          if (isViewingToday) {
+            if (diff <= 0) due.push({ type: "periodic", listKey, task });
+          } else {
+            if (diff === 0) due.push({ type: "periodic", listKey, task });
+          }
+        });
+      });
+
+      due.sort((a, b) => a.task.nextDue.localeCompare(b.task.nextDue));
+      return due;
+    }
+
+    function renderToday() {
+      const todayKey = getTodayKey();
+      const isViewingToday = state.selectedDay === todayKey;
+      const meta = getDayMeta(state.selectedDay);
+
+      const targetISO = getDateISOForDayKey(state.selectedDay);
+      const [y, m, d] = targetISO.split("-").map(Number);
+      const dateLabel = `${m} 月 ${d} 日` + (meta.holiday ? ` · 香港公眾假期` : "");
+      document.getElementById("todayDateText").textContent = isViewingToday ? dateLabel : `預覽 · ${dateLabel}`;
+      document.getElementById("selectedDayTitle").textContent = DAY_NAMES[state.selectedDay];
+      document.getElementById("selectedDayTag").textContent = state.otMode ? "OT 放空模式" : meta.tag;
+      document.getElementById("backToTodayBtn").style.display = isViewingToday ? "none" : "inline-block";
+
+      const container = document.getElementById("todayUnifiedContainer");
+      container.textContent = "";
+
+      if (state.otMode) {
+        const box = document.createElement("div");
+        box.className = "ot-calm-box";
+        box.innerHTML =
+          "<strong>今晚只保兩件事：純放空 ＋ 早啲瞓</strong>" +
+          "所有家務、休閒活動、運動（包括星期二 Pilates）同個人保養今晚自動放假，<b>唔需要補做</b>。沖涼、放鬆、早啲休息。";
+        container.appendChild(box);
+        return;
+      }
+
+      // 1. Daily items for the selected day (hide postponed ones cleanly)
+      const dailyItems = meta.tasks.filter((item) => {
+        const st = isViewingToday ? state.dailyStatus[item.id] : null;
+        return st !== "postponed";
+      });
+
+      // 2. Due periodic housework & personal care items
+      const periodicItems = getDuePeriodicItemsForSelectedDay();
+
+      const buildRow = (titleText, isDone, onDone, onPostpone, routineId) => {
+        const row = document.createElement("div");
+        row.className = "task-row" + (isDone ? " is-done" : "");
+
+        const info = document.createElement("div");
+        info.className = "task-info";
+        const tEl = document.createElement("div");
+        tEl.className = "task-title" + (routineId ? " clickable-routine" : "");
+        tEl.textContent = titleText;
+        if (routineId) {
+          tEl.title = "點擊打開今日運動步驟";
+          tEl.onclick = () => {
+            const sel = window.getSelection && window.getSelection().toString();
+            if (sel && sel.trim().length > 0) return;
+            openExerciseRoutine(routineId);
+          };
+        }
+        info.appendChild(tEl);
+
+        const actions = document.createElement("div");
+        actions.className = "task-actions";
+
+        const doneBtn = document.createElement("button");
+        doneBtn.type = "button";
+        doneBtn.className = isDone ? "btn-mini" : "btn-mini btn-done";
+        doneBtn.textContent = isDone ? "還原" : "完成";
+        doneBtn.onclick = onDone;
+        actions.appendChild(doneBtn);
+
+        if (!isDone) {
+          const skipBtn = document.createElement("button");
+          skipBtn.type = "button";
+          skipBtn.className = "btn-mini";
+          skipBtn.textContent = "順延";
+          skipBtn.onclick = onPostpone;
+          actions.appendChild(skipBtn);
+        }
+
+        row.appendChild(info);
+        row.appendChild(actions);
+        return row;
+      };
+
+      const renderSection = (labelText, dailyList, periodicList, includeShoppingJump) => {
+        const label = document.createElement("div");
+        label.className = "group-label";
+        label.textContent = labelText;
+        container.appendChild(label);
+
+        const listEl = document.createElement("div");
+        listEl.className = "task-list";
+
+        const activeD = [];
+        const doneD = [];
+        dailyList.forEach((item) => {
+          const st = isViewingToday ? state.dailyStatus[item.id] : null;
+          if (st === "done") doneD.push(item);
+          else activeD.push(item);
+        });
+
+        activeD.forEach((item) => {
+          listEl.appendChild(
+            buildRow(
+              item.title,
+              false,
+              () => handleDailyAction(item.id, "done"),
+              () => handleDailyAction(item.id, "postponed"),
+              item.routineId
+            )
+          );
+        });
+
+        periodicList.forEach(({ listKey, task }) => {
+          listEl.appendChild(
+            buildRow(
+              task.title,
+              false,
+              () => completePeriodicTask(listKey, task.id),
+              () => postponePeriodicTask(listKey, task.id),
+              null
+            )
+          );
+        });
+
+        doneD.forEach((item) => {
+          listEl.appendChild(
+            buildRow(
+              item.title,
+              true,
+              () => handleDailyAction(item.id, "done"),
+              () => {},
+              item.routineId
+            )
+          );
+        });
+
+        if (includeShoppingJump) {
+          const pendingShopCount = state.shoppingList.filter((i) => !i.checked).length;
+          const shopJump = document.createElement("div");
+          shopJump.setAttribute("role", "button");
+          shopJump.setAttribute("tabindex", "0");
+          shopJump.className = "task-row jump-row";
+          shopJump.onclick = () => {
+            const sel = window.getSelection && window.getSelection().toString();
+            if (sel && sel.trim().length > 0) return;
+            openShoppingCard();
+          };
+          shopJump.onkeydown = (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              openShoppingCard();
+            }
+          };
+
+          const shopInfo = document.createElement("div");
+          shopInfo.className = "task-info";
+          const shopTitle = document.createElement("div");
+          shopTitle.className = "task-title";
+          shopTitle.textContent = "🛒 購物清單";
+          shopInfo.appendChild(shopTitle);
+
+          const shopRight = document.createElement("div");
+          shopRight.className = "jump-meta";
+          shopRight.textContent = pendingShopCount > 0 ? `${pendingShopCount} 項待買 ›` : "›";
+
+          shopJump.appendChild(shopInfo);
+          shopJump.appendChild(shopRight);
+          listEl.appendChild(shopJump);
+        }
+
+        if (listEl.children.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "empty-msg";
+          empty.textContent = "今日暫無項目。";
+          container.appendChild(empty);
+        } else {
+          container.appendChild(listEl);
+        }
+      };
+
+      const renderShoppingJumpSection = () => {
+        const label = document.createElement("div");
+        label.className = "group-label";
+        label.textContent = "購物清單";
+        container.appendChild(label);
+
+        const listEl = document.createElement("div");
+        listEl.className = "task-list";
+
+        const pendingShopCount = state.shoppingList.filter((i) => !i.checked).length;
+        const shopJump = document.createElement("div");
+        shopJump.setAttribute("role", "button");
+        shopJump.setAttribute("tabindex", "0");
+        shopJump.className = "task-row jump-row";
+        shopJump.onclick = () => {
+          const sel = window.getSelection && window.getSelection().toString();
+          if (sel && sel.trim().length > 0) return;
+          openShoppingCard();
+        };
+        shopJump.onkeydown = (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openShoppingCard();
+          }
+        };
+
+        const shopInfo = document.createElement("div");
+        shopInfo.className = "task-info";
+        const shopTitle = document.createElement("div");
+        shopTitle.className = "task-title";
+        shopTitle.textContent = "🛒 購物清單";
+        shopInfo.appendChild(shopTitle);
+
+        const shopRight = document.createElement("div");
+        shopRight.className = "jump-meta";
+        shopRight.textContent = pendingShopCount > 0 ? `${pendingShopCount} 項待買 ›` : "›";
+
+        shopJump.appendChild(shopInfo);
+        shopJump.appendChild(shopRight);
+        listEl.appendChild(shopJump);
+        container.appendChild(listEl);
+      };
+
+      const personalDaily = dailyItems.filter((i) => i.section !== "housework");
+      const houseworkDaily = dailyItems.filter((i) => i.section === "housework");
+      const personalPeriodic = periodicItems.filter((p) => p.listKey === "selfcare");
+      const houseworkPeriodic = periodicItems.filter((p) => p.listKey === "housework");
+
+      renderSection("個人", personalDaily, personalPeriodic, false);
+      renderSection("家務", houseworkDaily, houseworkPeriodic, false);
+      renderShoppingJumpSection();
+    }
+
+    /* Simple list render for 定期家務排程 & 個人保養 (NO done/postpone buttons) */
+    function renderSimpleList(listKey, containerId, badgeId) {
+      const container = document.getElementById(containerId);
+      const badge = document.getElementById(badgeId);
+      const items = state[listKey];
+      container.textContent = "";
+      badge.textContent = `${items.length} 項`;
+
+      const groups = [];
+      const map = new Map();
+      items.forEach((task) => {
+        const g = task.group || "其他";
+        if (!map.has(g)) {
+          map.set(g, []);
+          groups.push(g);
+        }
+        map.get(g).push(task);
+      });
+
+      groups.forEach((gName) => {
+        const label = document.createElement("div");
+        label.className = "group-label";
+        label.textContent = gName;
+        container.appendChild(label);
+
+        const wrap = document.createElement("div");
+        wrap.className = "plain-list";
+
+        map.get(gName).forEach((task) => {
+          const row = document.createElement("div");
+          row.className = "plain-row";
+
+          const title = document.createElement("div");
+          title.className = "plain-title";
+          title.textContent = task.title;
+
+          const right = document.createElement("div");
+          right.className = "plain-right";
+
+          const tag = document.createElement("span");
+          tag.className = "cycle-tag";
+          tag.textContent = task.scheduleTag || cycleLabel(task.cycleDays);
+          right.appendChild(tag);
+
+          if (task.custom) {
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "btn-delete";
+            delBtn.textContent = "✕";
+            delBtn.title = "刪除項目";
+            delBtn.onclick = () => deleteTask(listKey, task.id);
+            right.appendChild(delBtn);
+          }
+
+          row.appendChild(title);
+          row.appendChild(right);
+          wrap.appendChild(row);
+        });
+
+        container.appendChild(wrap);
+      });
+    }
+
+    function renderLeisure() {
+      const key = state.activeLeisure;
+      const item = LEISURE_ITEMS[key] || LEISURE_ITEMS.youtube;
+      const dots = state.sessions[key];
+      const done = dots.filter(Boolean).length;
+
+      document.getElementById("leisureBadge").textContent = `${item.icon} ${item.name} ${done}/12`;
+      document.getElementById("leisureGoalInput").value = state.goals[key] || item.defaultGoal;
+
+      const chipsEl = document.getElementById("hobbyChips");
+      chipsEl.textContent = "";
+      LEISURE_ORDER.forEach((lk) => {
+        const li = LEISURE_ITEMS[lk];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "hobby-chip" + (lk === key ? " active" : "");
+        btn.textContent = `${li.icon} ${li.name}`;
+        btn.onclick = () => selectLeisure(lk);
+        chipsEl.appendChild(btn);
+      });
+
+      const dotsEl = document.getElementById("leisureDots");
+      dotsEl.textContent = "";
+      dots.forEach((isDone, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "dot-btn" + (isDone ? " done" : "");
+        b.textContent = isDone ? "✓" : String(idx + 1);
+        b.onclick = () => toggleLeisureDot(idx);
+        dotsEl.appendChild(b);
+      });
+
+      const histEl = document.getElementById("leisureHistoryNote");
+      if (state.leisureHistory.length === 0) {
+        histEl.style.display = "none";
+      } else {
+        histEl.style.display = "block";
+        histEl.textContent = "已完成：" + state.leisureHistory.slice(0, 3).join(" ｜ ");
+      }
+    }
+
+    function renderWeekList() {
+      const list = document.getElementById("weekList");
+      list.textContent = "";
+      const order = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+      const todayKey = getTodayKey();
+
+      order.forEach((dk) => {
+        const meta = getDayMeta(dk);
+        const row = document.createElement("div");
+        row.setAttribute("role", "button");
+        row.setAttribute("tabindex", "0");
+        row.className = "week-row" + (dk === state.selectedDay ? " selected" : "");
+        row.onclick = () => {
+          const sel = window.getSelection && window.getSelection().toString();
+          if (sel && sel.trim().length > 0) return;
+          selectDay(dk);
+        };
+        row.onkeydown = (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            selectDay(dk);
+          }
+        };
+
+        const daySpan = document.createElement("span");
+        daySpan.className = "week-row-day";
+        daySpan.textContent = DAY_NAMES[dk] + (dk === todayKey ? "・今" : "");
+
+        const descSpan = document.createElement("span");
+        descSpan.className = "week-row-desc";
+        descSpan.textContent = meta.summary;
+
+        row.appendChild(daySpan);
+        row.appendChild(descSpan);
+        list.appendChild(row);
+      });
+    }
+
+    function copyAllText() {
+      const key = state.activeLeisure;
+      const item = LEISURE_ITEMS[key] || LEISURE_ITEMS.youtube;
+      const goal = state.goals[key] || item.defaultGoal;
+      const order = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+
+      const lines = [
+        "【私人時間表】",
+        `目前休閒活動：${item.icon} ${item.name}（${goal}）`,
+        "OT 規則：太夜／太攰直接取消家務、休閒活動、運動（包括星期二 Pilates）同個人保養，絕唔補做。",
+        "",
+        "【一週節奏】"
+      ];
+
+      order.forEach((dk) => {
+        const m = getDayMeta(dk);
+        lines.push(`・${DAY_NAMES[dk]}（${m.tag}）：${m.summary}`);
+      });
+
+      lines.push("", "【定期家務排程】");
+      state.housework.forEach((t) => {
+        lines.push(`・${t.title}（${t.scheduleTag || cycleLabel(t.cycleDays)}）`);
+      });
+
+      lines.push("", "【個人保養】");
+      state.selfcare.forEach((t) => {
+        lines.push(`・${t.title}（${t.scheduleTag || cycleLabel(t.cycleDays)}）`);
+      });
+
+      const pendingShop = state.shoppingList.filter((i) => !i.checked);
+      if (pendingShop.length > 0) {
+        lines.push("", "【購物清單】");
+        pendingShop.forEach((i) => {
+          lines.push(`・${i.title}`);
+        });
+      }
+
+      const text = lines.join("\n");
+      const btn = document.getElementById("copyAllBtn");
+
+      const showCopied = () => {
+        btn.textContent = "✓ 已複製全部文字";
+        setTimeout(() => {
+          btn.textContent = "📋 一鍵複製全部文字";
+        }, 2200);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(showCopied).catch(() => fallbackCopy(text, showCopied));
+      } else {
+        fallbackCopy(text, showCopied);
+      }
+    }
+
+    function fallbackCopy(text, onSuccess) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand("copy");
+        onSuccess();
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    /* Exercise Routine UI + One-Tap Countdown Timer */
+    const initDayMap = getEffectiveDayRoutine(state.selectedDay);
+    let exerciseTab = initDayMap.tab;
+    let activeShortRoutine = initDayMap.tab === "short" ? initDayMap.routineId : "5A";
+    let activeLongRoutine = initDayMap.tab === "long" ? initDayMap.routineId : "30A";
+
+    let timerHandle = null;
+    let runningTimerId = null;
+    let timerRemaining = 0;
+
+    function syncExerciseToDay(dayKey) {
+      const m = getEffectiveDayRoutine(dayKey);
+      exerciseTab = m.tab;
+      if (m.tab === "short") activeShortRoutine = m.routineId;
+      if (m.tab === "long") activeLongRoutine = m.routineId;
+    }
+
+    function stopActiveTimer() {
+      if (timerHandle) {
+        clearInterval(timerHandle);
+        timerHandle = null;
+      }
+      runningTimerId = null;
+      timerRemaining = 0;
+    }
+
+    function playSoftBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.5);
+      } catch (e) {}
+    }
+
+    function toggleMoveTimer(moveId, seconds) {
+      if (runningTimerId === moveId) {
+        stopActiveTimer();
+        renderExercise();
+        return;
+      }
+      stopActiveTimer();
+      runningTimerId = moveId;
+      timerRemaining = seconds;
+      renderExercise();
+
+      timerHandle = setInterval(() => {
+        timerRemaining -= 1;
+        if (timerRemaining <= 0) {
+          clearInterval(timerHandle);
+          timerHandle = null;
+          playSoftBeep();
+          const btn = document.querySelector(`[data-timer-id="${moveId}"]`);
+          if (btn) {
+            btn.className = "timer-btn finished";
+            btn.textContent = "✓ 完成";
+          }
+          runningTimerId = null;
+          setTimeout(() => renderExercise(), 2000);
+          return;
+        }
+        const btn = document.querySelector(`[data-timer-id="${moveId}"]`);
+        if (btn) {
+          btn.textContent = `⏸ ${timerRemaining}s`;
+        }
+      }, 1000);
+    }
+
+    function setExerciseTab(tab) {
+      stopActiveTimer();
+      exerciseTab = tab;
+      renderExercise();
+    }
+
+    function selectRoutineId(routineId) {
+      stopActiveTimer();
+      if (routineId.startsWith("5")) activeShortRoutine = routineId;
+      else activeLongRoutine = routineId;
+      renderExercise();
+    }
+
+    function openExerciseRoutine(routineId) {
+      stopActiveTimer();
+      if (routineId.startsWith("5")) {
+        exerciseTab = "short";
+        activeShortRoutine = routineId;
+      } else {
+        exerciseTab = "long";
+        activeLongRoutine = routineId;
+      }
+      const acc = document.getElementById("accExercise");
+      if (acc) {
+        acc.open = true;
+        renderExercise();
+        acc.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function createDiagramElement(illusKey) {
+      if (!illusKey) return null;
+      const box = document.createElement("div");
+      box.className = "move-diagram";
+      if (Array.isArray(illusKey)) {
+        const pair = document.createElement("div");
+        pair.className = "move-diagram-pair";
+        illusKey.forEach((k) => {
+          if (EXERCISE_SVGS[k]) {
+            const slot = document.createElement("div");
+            slot.innerHTML = EXERCISE_SVGS[k];
+            pair.appendChild(slot);
+          }
+        });
+        box.appendChild(pair);
+        return box;
+      }
+      if (!EXERCISE_SVGS[illusKey]) return null;
+      box.innerHTML = EXERCISE_SVGS[illusKey];
+      return box;
+    }
+
+    function renderExercise() {
+      const dayRec = getEffectiveDayRoutine(state.selectedDay);
+      document.getElementById("exerciseTodayBadge").textContent = dayRec.badge;
+
+      document.querySelectorAll("#exerciseTabs .seg-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === exerciseTab);
+      });
+
+      const container = document.getElementById("exerciseContent");
+      container.textContent = "";
+
+      if (exerciseTab === "catalog") {
+        EXERCISE_CATALOG.forEach((group) => {
+          const label = document.createElement("div");
+          label.className = "group-label";
+          label.textContent = group.group;
+          container.appendChild(label);
+
+          const wrap = document.createElement("div");
+          wrap.className = "move-list";
+          group.items.forEach((item) => {
+            const card = document.createElement("div");
+            card.className = "move-card";
+
+            const top = document.createElement("div");
+            top.className = "move-top";
+
+            const name = document.createElement("div");
+            name.className = "move-name";
+            name.textContent = item.name;
+
+            const gear = document.createElement("span");
+            gear.className = "cycle-tag";
+            gear.textContent = item.gear;
+
+            top.appendChild(name);
+            top.appendChild(gear);
+
+            card.appendChild(top);
+
+            const diag = createDiagramElement(item.illus);
+            if (diag) card.appendChild(diag);
+
+            const cue = document.createElement("div");
+            cue.className = "move-cue";
+            cue.textContent = item.cue;
+
+            card.appendChild(cue);
+            wrap.appendChild(card);
+          });
+          container.appendChild(wrap);
+        });
+        return;
+      }
+
+      const ids = exerciseTab === "short" ? ["5A", "5B"] : ["30A", "30B"];
+      const currentId = exerciseTab === "short" ? activeShortRoutine : activeLongRoutine;
+
+      const picker = document.createElement("div");
+      picker.className = "routine-picker";
+      ids.forEach((rid) => {
+        const r = EXERCISE_ROUTINES[rid];
+        const isTodayRec = dayRec.routineId === rid && state.selectedDay !== "tue";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "routine-opt" + (rid === currentId ? " active" : "");
+        btn.textContent = r.shortLabel + (isTodayRec ? "（今日）" : "");
+        btn.onclick = () => selectRoutineId(rid);
+        picker.appendChild(btn);
+      });
+      container.appendChild(picker);
+
+      const routine = EXERCISE_ROUTINES[currentId];
+      const list = document.createElement("div");
+      list.className = "move-list";
+
+      routine.moves.forEach((m, idx) => {
+        const card = document.createElement("div");
+        card.className = "move-card";
+
+        const top = document.createElement("div");
+        top.className = "move-top";
+
+        const left = document.createElement("div");
+        const name = document.createElement("div");
+        name.className = "move-name";
+        name.textContent = `${idx + 1}. ${m.name}`;
+
+        const meta = document.createElement("div");
+        meta.className = "move-meta";
+        meta.textContent = `${m.rep} · ${m.gear}`;
+
+        left.appendChild(name);
+        left.appendChild(meta);
+        top.appendChild(left);
+
+        if (m.seconds) {
+          const tBtn = document.createElement("button");
+          tBtn.type = "button";
+          tBtn.dataset.timerId = m.id;
+          const isRunning = runningTimerId === m.id;
+          tBtn.className = "timer-btn" + (isRunning ? " running" : "");
+          tBtn.textContent = isRunning ? `⏸ ${timerRemaining}s` : `⏱ ${m.seconds}s`;
+          tBtn.onclick = () => toggleMoveTimer(m.id, m.seconds);
+          top.appendChild(tBtn);
+        }
+
+        card.appendChild(top);
+
+        const diag = createDiagramElement(m.illus);
+        if (diag) card.appendChild(diag);
+
+        const cue = document.createElement("div");
+        cue.className = "move-cue";
+        cue.textContent = m.cue;
+
+        card.appendChild(cue);
+        list.appendChild(card);
+      });
+
+      container.appendChild(list);
+    }
+
+    /* Shopping List Controls */
+    function openShoppingCard() {
+      const acc = document.getElementById("accShopping");
+      if (!acc) return;
+      acc.open = true;
+      acc.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function addShoppingItem() {
+      const input = document.getElementById("newShopInput");
+      const title = input.value.trim();
+      if (!title) return;
+      state.shoppingList.push({
+        id: `shop-${Date.now()}`,
+        title,
+        checked: false
+      });
+      input.value = "";
+      saveState();
+      renderShopping();
+      renderToday();
+    }
+
+    function toggleShoppingItem(id) {
+      const item = state.shoppingList.find((i) => i.id === id);
+      if (!item) return;
+      item.checked = !item.checked;
+      saveState();
+      renderShopping();
+      renderToday();
+    }
+
+    function deleteShoppingItem(id) {
+      state.shoppingList = state.shoppingList.filter((i) => i.id !== id);
+      saveState();
+      renderShopping();
+      renderToday();
+    }
+
+    function clearCheckedShopping() {
+      state.shoppingList = state.shoppingList.filter((i) => !i.checked);
+      saveState();
+      renderShopping();
+      renderToday();
+    }
+
+    function renderShopping() {
+      const container = document.getElementById("shoppingListContainer");
+      const badge = document.getElementById("shoppingCountBadge");
+      const toolbar = document.getElementById("shopToolbar");
+      container.textContent = "";
+
+      const pendingCount = state.shoppingList.filter((i) => !i.checked).length;
+      const checkedCount = state.shoppingList.length - pendingCount;
+      badge.textContent = pendingCount > 0 ? `${pendingCount} 項待買` : "0 項";
+      toolbar.style.display = checkedCount > 0 ? "flex" : "none";
+
+      if (state.shoppingList.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty-msg";
+        empty.textContent = "暫時未有要買嘅嘢，喺下面輸入加入。";
+        container.appendChild(empty);
+        return;
+      }
+
+      const wrap = document.createElement("div");
+      wrap.className = "plain-list";
+
+      // Show unchecked first, checked below
+      const sorted = [
+        ...state.shoppingList.filter((i) => !i.checked),
+        ...state.shoppingList.filter((i) => i.checked)
+      ];
+
+      sorted.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "shop-row" + (item.checked ? " checked" : "");
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.className = "shop-checkbox";
+        cb.checked = item.checked;
+        cb.onchange = () => toggleShoppingItem(item.id);
+
+        const label = document.createElement("span");
+        label.className = "shop-text";
+        label.textContent = item.title;
+        label.onclick = () => {
+          const sel = window.getSelection && window.getSelection().toString();
+          if (sel && sel.trim().length > 0) return;
+          toggleShoppingItem(item.id);
+        };
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-delete";
+        delBtn.textContent = "✕";
+        delBtn.title = "刪除";
+        delBtn.onclick = () => deleteShoppingItem(item.id);
+
+        row.appendChild(cb);
+        row.appendChild(label);
+        row.appendChild(delBtn);
+        wrap.appendChild(row);
+      });
+
+      container.appendChild(wrap);
+    }
+
+    /* GitHub Secret Gist Auto-Sync */
+    let syncPushTimer = null;
+    let isSyncing = false;
+
+    function loadSyncConfig() {
+      try {
+        const raw = localStorage.getItem(SYNC_CONFIG_KEY);
+        if (!raw) return { token: "", gistId: "" };
+        const parsed = JSON.parse(raw);
+        return {
+          token: (parsed.token || "").trim(),
+          gistId: (parsed.gistId || "").trim()
+        };
+      } catch (e) {
+        return { token: "", gistId: "" };
+      }
+    }
+
+    function saveSyncConfig(cfg) {
+      try {
+        localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify({
+          token: (cfg.token || "").trim(),
+          gistId: (cfg.gistId || "").trim()
+        }));
+      } catch (e) {}
+    }
+
+    function formatClockNow() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function setSyncUI(badgeText, msgText, statusType) {
+      const badge = document.getElementById("syncBadge");
+      const msg = document.getElementById("syncStatusMsg");
+      const footer = document.getElementById("footerSyncHint");
+      if (badge) badge.textContent = badgeText;
+      if (msg) {
+        msg.textContent = msgText;
+        msg.className = "sync-status-msg" + (statusType ? ` ${statusType}` : "");
+      }
+      if (footer) {
+        footer.textContent = statusType === "ok"
+          ? `☁️ 雲端同步正常（${badgeText}）`
+          : "所有紀錄自動儲存在本機瀏覽器";
+      }
+    }
+
+    function renderSyncPanel() {
+      const cfg = loadSyncConfig();
+      const tokenEl = document.getElementById("syncTokenInput");
+      const gistEl = document.getElementById("syncGistInput");
+      const manualBtn = document.getElementById("manualSyncBtn");
+      const connActions = document.getElementById("syncConnectedActions");
+
+      if (tokenEl && document.activeElement !== tokenEl) tokenEl.value = cfg.token;
+      if (gistEl && document.activeElement !== gistEl) gistEl.value = cfg.gistId;
+
+      const isConnected = !!(cfg.token && cfg.gistId);
+      if (manualBtn) manualBtn.style.display = isConnected ? "inline-block" : "none";
+      if (connActions) connActions.style.display = isConnected ? "flex" : "none";
+
+      if (!isConnected) {
+        setSyncUI("未連結", "未設定雲端同步（目前資料只存喺呢部機嘅瀏覽器）。", "");
+      }
+    }
+
+    function handlePairingPaste() {
+      const tokenEl = document.getElementById("syncTokenInput");
+      const gistEl = document.getElementById("syncGistInput");
+      const val = (tokenEl.value || "").trim();
+      if (val.includes("|")) {
+        const parts = val.split("|").map((s) => s.trim());
+        if (parts.length >= 2 && parts[0] && parts[1]) {
+          tokenEl.value = parts[0];
+          gistEl.value = parts[1];
+        }
+      }
+    }
+
+    function buildSyncPayload() {
+      return {
+        otMode: state.otMode,
+        activeLeisure: state.activeLeisure,
+        goals: state.goals,
+        sessions: state.sessions,
+        leisureHistory: state.leisureHistory,
+        dailyStatusDate: state.dailyStatusDate,
+        dailyStatus: state.dailyStatus,
+        housework: state.housework,
+        selfcare: state.selfcare,
+        shoppingList: state.shoppingList,
+        updatedAt: state.updatedAt || Date.now()
+      };
+    }
+
+    function applyRemotePayload(remote) {
+      if (!remote || typeof remote !== "object") return;
+      const base = createDefaultState();
+      const isSameDay = remote.dailyStatusDate === todayISO();
+      state = {
+        ...state,
+        otMode: typeof remote.otMode === "boolean" ? remote.otMode : state.otMode,
+        activeLeisure: remote.activeLeisure || state.activeLeisure,
+        goals: { ...base.goals, ...(remote.goals || {}) },
+        sessions: { ...base.sessions, ...(remote.sessions || {}) },
+        leisureHistory: Array.isArray(remote.leisureHistory) ? remote.leisureHistory : [],
+        dailyStatusDate: todayISO(),
+        dailyStatus: isSameDay && remote.dailyStatus ? remote.dailyStatus : {},
+        housework: Array.isArray(remote.housework) ? remote.housework : state.housework,
+        selfcare: Array.isArray(remote.selfcare) ? remote.selfcare : state.selfcare,
+        shoppingList: Array.isArray(remote.shoppingList) ? remote.shoppingList : [],
+        updatedAt: typeof remote.updatedAt === "number" ? remote.updatedAt : Date.now()
+      };
+      saveState(true);
+      renderAll();
+    }
+
+    function gistHeaders(token) {
+      return {
+        "Accept": "application/vnd.github+json",
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json"
+      };
+    }
+
+    async function createSecretGist(token) {
+      const payload = buildSyncPayload();
+      const res = await fetch("https://api.github.com/gists", {
+        method: "POST",
+        headers: gistHeaders(token),
+        body: JSON.stringify({
+          description: "TimePlanner Private Sync Data",
+          public: false,
+          files: {
+            [GIST_FILENAME]: {
+              content: JSON.stringify(payload, null, 2)
+            }
+          }
+        })
+      });
+      if (!res.ok) {
+        throw new Error(`建立失敗 (${res.status})，請確認 Token 已勾選 gist 權限`);
+      }
+      const data = await res.json();
+      return data.id;
+    }
+
+    async function pushToGist(cfg) {
+      const payload = buildSyncPayload();
+      const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, {
+        method: "PATCH",
+        headers: gistHeaders(cfg.token),
+        body: JSON.stringify({
+          files: {
+            [GIST_FILENAME]: {
+              content: JSON.stringify(payload, null, 2)
+            }
+          }
+        })
+      });
+      if (!res.ok) {
+        throw new Error(`上傳失敗 (${res.status})`);
+      }
+    }
+
+    async function pullFromGist(cfg) {
+      const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}?t=${Date.now()}`, {
+        method: "GET",
+        headers: gistHeaders(cfg.token),
+        cache: "no-store"
+      });
+      if (!res.ok) {
+        throw new Error(`讀取失敗 (${res.status})，請檢查 Token 或 Gist ID`);
+      }
+      const data = await res.json();
+      const file = data.files && data.files[GIST_FILENAME];
+      if (!file || !file.content) return null;
+      return JSON.parse(file.content);
+    }
+
+    function scheduleCloudPush() {
+      const cfg = loadSyncConfig();
+      if (!cfg.token || !cfg.gistId) return;
+      if (syncPushTimer) clearTimeout(syncPushTimer);
+      setSyncUI("同步中...", "正在自動存檔至 GitHub 私密 Gist...", "");
+      syncPushTimer = setTimeout(async () => {
+        try {
+          await pushToGist(cfg);
+          setSyncUI(`已同步 ${formatClockNow()}`, `已自動同步到 GitHub 私密 Gist（${formatClockNow()}）。`, "ok");
+        } catch (err) {
+          setSyncUI("同步失敗", `雲端上傳失敗：${err.message}`, "err");
+        }
+      }, 750);
+    }
+
+    async function syncNow(isManual = false, preferRemote = false) {
+      const cfg = loadSyncConfig();
+      if (!cfg.token || !cfg.gistId) return;
+      if (isSyncing) return;
+      isSyncing = true;
+      setSyncUI("同步中...", "正在與 GitHub 私密 Gist 同步...", "");
+      try {
+        const remote = await pullFromGist(cfg);
+        const remoteTime = remote && typeof remote.updatedAt === "number" ? remote.updatedAt : 0;
+        const localTime = typeof state.updatedAt === "number" ? state.updatedAt : 0;
+
+        if (remote && (preferRemote || remoteTime > localTime)) {
+          applyRemotePayload(remote);
+          setSyncUI(`已同步 ${formatClockNow()}`, `已拉取最新雲端紀錄（${formatClockNow()}）。`, "ok");
+        } else if (localTime > remoteTime || !remote) {
+          await pushToGist(cfg);
+          setSyncUI(`已同步 ${formatClockNow()}`, `已將呢部機紀錄同步至雲端（${formatClockNow()}）。`, "ok");
+        } else {
+          setSyncUI(`已同步 ${formatClockNow()}`, `電腦同手機已經係最新狀態（${formatClockNow()}）。`, "ok");
+        }
+      } catch (err) {
+        setSyncUI("同步失敗", `同步失敗：${err.message}`, "err");
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function connectAndSync() {
+      handlePairingPaste();
+      const token = (document.getElementById("syncTokenInput").value || "").trim();
+      let gistId = (document.getElementById("syncGistInput").value || "").trim();
+
+      if (!token) {
+        setSyncUI("未連結", "請先貼上你嘅 GitHub Token。", "err");
+        return;
+      }
+
+      setSyncUI("連線中...", "正在驗證 GitHub Token...", "");
+      try {
+        if (!gistId) {
+          state.updatedAt = Date.now();
+          gistId = await createSecretGist(token);
+          saveSyncConfig({ token, gistId });
+          renderSyncPanel();
+          setSyncUI(`已同步 ${formatClockNow()}`, "已自動建立私密 Gist 並完成首次同步！而家可以撳下面「複製配對碼」貼去另一部機。", "ok");
+        } else {
+          const prevCfg = loadSyncConfig();
+          const isNewPair = prevCfg.gistId !== gistId;
+          saveSyncConfig({ token, gistId });
+          renderSyncPanel();
+          await syncNow(true, isNewPair);
+        }
+      } catch (err) {
+        setSyncUI("連線失敗", err.message, "err");
+      }
+    }
+
+    function copyPairingCode() {
+      const cfg = loadSyncConfig();
+      if (!cfg.token || !cfg.gistId) return;
+      const code = `${cfg.token}|${cfg.gistId}`;
+      const btn = document.getElementById("copyPairingBtn");
+      const showDone = () => {
+        btn.textContent = "✓ 已複製配對碼！貼去 iPhone 第一格就得";
+        setTimeout(() => {
+          btn.textContent = "📋 複製配對碼（給另一部機）";
+        }, 2800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(showDone).catch(() => fallbackCopy(code, showDone));
+      } else {
+        fallbackCopy(code, showDone);
+      }
+    }
+
+    function disconnectSync() {
+      saveSyncConfig({ token: "", gistId: "" });
+      renderSyncPanel();
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        syncNow(false);
+      }
+    });
+
+    function renderAll() {
+      renderTheme();
+      renderToday();
+      renderExercise();
+      renderSimpleList("housework", "houseworkListContainer", "houseworkCountBadge");
+      renderSimpleList("selfcare", "selfcareListContainer", "selfcareCountBadge");
+      renderLeisure();
+      renderWeekList();
+      renderShopping();
+      renderSyncPanel();
+    }
+
+    renderAll();
+    syncNow(false);
+  </script>
+</body>
+</html>
