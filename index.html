@@ -2022,7 +2022,19 @@
       const task = state[listKey].find((t) => t.id === taskId);
       if (!task) return;
       const t = todayISO();
+      task.prevNextDue = task.nextDue;
+      task.lastDone = t;
       task.nextDue = addDaysISO(t, task.cycleDays);
+      saveState();
+      renderAll();
+    }
+
+    function undoPeriodicTask(listKey, taskId) {
+      const task = state[listKey].find((t) => t.id === taskId);
+      if (!task) return;
+      task.nextDue = task.prevNextDue || todayISO();
+      delete task.prevNextDue;
+      task.lastDone = null;
       saveState();
       renderAll();
     }
@@ -2154,9 +2166,15 @@
         state[listKey].forEach((task) => {
           const diff = diffDays(refISO, task.nextDue);
           if (isViewingToday) {
-            if (diff <= 0) due.push({ type: "periodic", listKey, task });
+            if (task.lastDone === t) {
+              due.push({ type: "periodic", listKey, task, doneToday: true });
+            } else if (diff <= 0) {
+              due.push({ type: "periodic", listKey, task, doneToday: false });
+            }
           } else {
-            if (diff === 0 || task.cycleDays === 1) due.push({ type: "periodic", listKey, task });
+            if (diff === 0 || task.cycleDays === 1) {
+              due.push({ type: "periodic", listKey, task, doneToday: false });
+            }
           }
         });
       });
@@ -2272,7 +2290,10 @@
           );
         });
 
-        periodicList.forEach(({ listKey, task }) => {
+        const activeP = periodicList.filter((p) => !p.doneToday);
+        const doneP = periodicList.filter((p) => p.doneToday);
+
+        activeP.forEach(({ listKey, task }) => {
           listEl.appendChild(
             buildRow(
               task.title,
@@ -2292,6 +2313,18 @@
               () => handleDailyAction(item.id, "done"),
               () => {},
               item.routineId
+            )
+          );
+        });
+
+        doneP.forEach(({ listKey, task }) => {
+          listEl.appendChild(
+            buildRow(
+              task.title,
+              true,
+              () => undoPeriodicTask(listKey, task.id),
+              () => {},
+              null
             )
           );
         });
