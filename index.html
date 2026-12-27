@@ -1745,6 +1745,7 @@
         housework: defaults.housework,
         selfcare: defaults.selfcare,
         shoppingList: [],
+        activityLog: {},
         updatedAt: 0
       };
     }
@@ -1868,6 +1869,7 @@
           selfcare: migratedSelfcare,
           shoppingList: Array.isArray(parsed.shoppingList) ? parsed.shoppingList : [],
           leisureHistory: Array.isArray(parsed.leisureHistory) ? parsed.leisureHistory : [],
+          activityLog: parsed.activityLog && typeof parsed.activityLog === "object" ? parsed.activityLog : {},
           updatedAt: typeof parsed.updatedAt === "number" ? parsed.updatedAt : 0
         };
       } catch (e) {
@@ -1992,8 +1994,53 @@
       return map[dayKey] || map.mon;
     }
 
+    /* Silent Daily Activity Log (for local database & future UIs) */
+    function ensureDayLog(iso) {
+      if (!state.activityLog || typeof state.activityLog !== "object") {
+        state.activityLog = {};
+      }
+      if (!state.activityLog[iso]) {
+        const parts = iso.split("-").map(Number);
+        const d = new Date(parts[0], parts[1] - 1, parts[2]);
+        const dk = DAY_KEYS[d.getDay()];
+        state.activityLog[iso] = {
+          weekday: DAY_NAMES[dk] || "",
+          holiday: getHKHoliday(iso) || null,
+          otMode: false,
+          items: []
+        };
+      }
+      if (!Array.isArray(state.activityLog[iso].items)) {
+        state.activityLog[iso].items = [];
+      }
+      return state.activityLog[iso];
+    }
+
+    function logActivityItem(id, title, category, status) {
+      const iso = todayISO();
+      const dayLog = ensureDayLog(iso);
+      const timeStr = formatClockNow();
+      const existingIdx = dayLog.items.findIndex((x) => x.id === id);
+      const entry = { id, title, category, status, time: timeStr };
+      if (existingIdx >= 0) dayLog.items[existingIdx] = entry;
+      else dayLog.items.push(entry);
+    }
+
+    function removeActivityItem(id) {
+      const iso = todayISO();
+      if (!state.activityLog || !state.activityLog[iso] || !Array.isArray(state.activityLog[iso].items)) return;
+      state.activityLog[iso].items = state.activityLog[iso].items.filter((x) => x.id !== id);
+    }
+
+    function logOTDay(isOT) {
+      const iso = todayISO();
+      const dayLog = ensureDayLog(iso);
+      dayLog.otMode = !!isOT;
+    }
+
     function toggleOT() {
       state.otMode = !state.otMode;
+      logOTDay(state.otMode);
       saveState();
       renderAll();
     }
@@ -2009,10 +2056,17 @@
 
     /* Actions for Today's unified list */
     function handleDailyAction(itemId, action) {
+      const todayMeta = getDayMeta(getTodayKey());
+      const taskObj = todayMeta.tasks.find((t) => t.id === itemId);
+      const title = taskObj ? taskObj.title : itemId;
+      const category = taskObj && taskObj.section === "housework" ? "家務" : "個人";
+
       if (state.dailyStatus[itemId] === action) {
         delete state.dailyStatus[itemId];
+        removeActivityItem(itemId);
       } else {
         state.dailyStatus[itemId] = action;
+        logActivityItem(itemId, title, category, action);
       }
       saveState();
       renderToday();
@@ -2025,6 +2079,7 @@
       task.prevNextDue = task.nextDue;
       task.lastDone = t;
       task.nextDue = addDaysISO(t, task.cycleDays);
+      logActivityItem(task.id, task.title, listKey === "selfcare" ? "個人保養" : "家務", "done");
       saveState();
       renderAll();
     }
@@ -2035,6 +2090,7 @@
       task.nextDue = task.prevNextDue || todayISO();
       delete task.prevNextDue;
       task.lastDone = null;
+      removeActivityItem(task.id);
       saveState();
       renderAll();
     }
@@ -2067,6 +2123,7 @@
           : (listKey === "selfcare" ? 0 : 6);
         task.nextDue = nextWeekdayISO(targetDay, 2);
       }
+      logActivityItem(task.id, task.title, listKey === "selfcare" ? "個人保養" : "家務", "postponed");
       saveState();
       renderAll();
     }
@@ -2119,7 +2176,17 @@
     }
 
     function toggleLeisureDot(idx) {
-      state.sessions[state.activeLeisure][idx] = !state.sessions[state.activeLeisure][idx];
+      const key = state.activeLeisure;
+      const item = LEISURE_ITEMS[key] || LEISURE_ITEMS.youtube;
+      const goal = (state.goals[key] || item.defaultGoal).trim();
+      const nextVal = !state.sessions[key][idx];
+      state.sessions[key][idx] = nextVal;
+      const logId = `leisure-dot-${key}-${idx + 1}`;
+      if (nextVal) {
+        logActivityItem(logId, `${item.icon} ${item.name}打卡 #${idx + 1}（${goal}）`, "休閒活動", "done");
+      } else {
+        removeActivityItem(logId);
+      }
       saveState();
       renderLeisure();
     }
@@ -2134,6 +2201,7 @@
       const key = state.activeLeisure;
       const item = LEISURE_ITEMS[key];
       const goal = (state.goals[key] || item.defaultGoal).trim();
+      logActivityItem(`leisure-goal-${key}-${Date.now()}`, `🏆 完成休閒目標：${item.name}（${goal}）`, "休閒活動", "done");
       state.leisureHistory.unshift(`${item.icon} ${item.name}：${goal}（${formatShortDate(todayISO())}）`);
       if (state.leisureHistory.length > 5) state.leisureHistory = state.leisureHistory.slice(0, 5);
 
@@ -3095,6 +3163,7 @@
         housework: state.housework,
         selfcare: state.selfcare,
         shoppingList: state.shoppingList,
+        activityLog: state.activityLog || {},
         updatedAt: state.updatedAt || Date.now()
       };
     }
@@ -3105,6 +3174,10 @@
       const isSameDay = remote.dailyStatusDate === todayISO();
       const rawHw = Array.isArray(remote.housework) ? remote.housework : state.housework;
       const hwMig = migrateHouseworkList(rawHw);
+      const mergedLog = {
+        ...(state.activityLog && typeof state.activityLog === "object" ? state.activityLog : {}),
+        ...(remote.activityLog && typeof remote.activityLog === "object" ? remote.activityLog : {})
+      };
       state = {
         ...state,
         otMode: typeof remote.otMode === "boolean" ? remote.otMode : state.otMode,
@@ -3117,6 +3190,7 @@
         housework: hwMig.list,
         selfcare: Array.isArray(remote.selfcare) ? remote.selfcare : state.selfcare,
         shoppingList: Array.isArray(remote.shoppingList) ? remote.shoppingList : [],
+        activityLog: mergedLog,
         updatedAt: typeof remote.updatedAt === "number" ? remote.updatedAt : Date.now()
       };
       saveState(!hwMig.changed);
