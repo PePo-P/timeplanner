@@ -1122,13 +1122,13 @@
     }
 
     const DAY_ROUTINE_MAP = {
-      mon: { tab: "short", routineId: "5A", badge: "5–10m・開肩＋拉筋" },
+      mon: { tab: "short", routineId: "5A", badge: "5–10m・開肩開胸＋拉筋" },
       tue: { tab: "short", routineId: "5A", badge: "Pilates 日" },
-      wed: { tab: "short", routineId: "5B", badge: "5–10m・下肢拉筋" },
-      thu: { tab: "short", routineId: "5A", badge: "5–10m・開肩＋拉筋" },
-      fri: { tab: "short", routineId: "5B", badge: "5–10m・下肢拉筋" },
+      wed: { tab: "short", routineId: "5B", badge: "5–10m・下肢拉筋＋內推" },
+      thu: { tab: "short", routineId: "5A", badge: "5–10m・開肩開胸＋拉筋" },
+      fri: { tab: "short", routineId: "5B", badge: "5–10m・下肢拉筋＋內推" },
       sat: { tab: "long", routineId: "30A", badge: "30m・雙腳線條" },
-      sun: { tab: "long", routineId: "30B", badge: "30m・改善寒背" }
+      sun: { tab: "long", routineId: "30B", badge: "30m・寒背＋美胸收副乳" }
     };
 
     const EXERCISE_SVGS = {
@@ -1520,17 +1520,106 @@
           <text x="166" y="34" font-size="9.5" fill="var(--accent)" font-weight="600">長棍放肩後</text>
           <text x="150" y="88" font-size="9.5" fill="var(--sage)">上身左右慢轉</text>
           <text x="20" y="88" font-size="9.5" fill="var(--text-secondary)">盆骨保持向前</text>
+        </svg>`,
+
+      "doorway-stretch": `
+        <svg viewBox="0 0 240 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="18" y1="102" x2="222" y2="102" stroke="var(--border)" stroke-width="2" stroke-linecap="round"/>
+          <!-- Doorframe vertical post -->
+          <rect x="134" y="12" width="12" height="90" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/>
+          <!-- Standing figure leaning slightly forward -->
+          <circle cx="96" cy="28" r="7.5" stroke="var(--text)" stroke-width="3.5"/>
+          <line x1="94" y1="36" x2="88" y2="68" stroke="var(--text)" stroke-width="4.2" stroke-linecap="round"/>
+          <!-- Staggered stance legs -->
+          <line x1="88" y1="68" x2="74" y2="100" stroke="var(--text)" stroke-width="3.8" stroke-linecap="round" opacity="0.5"/>
+          <line x1="88" y1="68" x2="106" y2="100" stroke="var(--text)" stroke-width="4" stroke-linecap="round"/>
+          <!-- Arm bent 90 degrees with forearm planted vertically on doorframe -->
+          <path d="M93 44 L132 42 L132 18" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Forward lean arrow -->
+          <path d="M52 52 L74 52 M69 47 L74 52 L69 57" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="152" y="26" font-size="9.5" fill="var(--accent)" font-weight="600">前臂貼實門框</text>
+          <text x="152" y="40" font-size="9.5" fill="var(--text-secondary)">手肘約 90°</text>
+          <text x="152" y="54" font-size="9.5" fill="var(--text-secondary)">略高於肩膊</text>
+          <text x="18" y="42" font-size="9.5" fill="var(--sage)">身體微前傾</text>
+          <text x="18" y="70" font-size="9" fill="var(--text-secondary)">拉鬆腋下前側</text>
+        </svg>`,
+
+      "floor-fly": `
+        <svg viewBox="0 0 240 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="16" y1="98" x2="224" y2="98" stroke="var(--border)" stroke-width="3" stroke-linecap="round"/>
+          <!-- Cross-section lying flat on yoga mat (seen from feet/head axis) -->
+          <ellipse cx="120" cy="86" rx="22" ry="9" fill="var(--surface-soft)" stroke="var(--text)" stroke-width="3.4"/>
+          <circle cx="120" cy="70" r="8" fill="var(--surface)" stroke="var(--text)" stroke-width="3.4"/>
+          <!-- Arms open wide resting just above floor with slight elbow bend (faded start) -->
+          <path d="M98 86 L62 84 L48 66" stroke="var(--text)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.4"/>
+          <path d="M142 86 L178 84 L192 66" stroke="var(--text)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.4"/>
+          <!-- Water bottles / dumbbells at open position -->
+          <rect x="41" y="56" width="12" height="7" rx="2" fill="var(--accent)" opacity="0.5"/>
+          <rect x="187" y="56" width="12" height="7" rx="2" fill="var(--accent)" opacity="0.5"/>
+          <!-- Arms squeezed together overhead chest (solid target) -->
+          <path d="M104 82 L94 52 L110 28" stroke="var(--text)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M136 82 L146 52 L130 28" stroke="var(--text)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="103" y="21" width="13" height="7" rx="2" fill="var(--accent)"/>
+          <rect x="124" y="21" width="13" height="7" rx="2" fill="var(--accent)"/>
+          <!-- Curved inward hug arrows -->
+          <path d="M56 50 Q74 28 96 28" stroke="var(--sage)" stroke-width="2" stroke-dasharray="3 3" fill="none"/>
+          <path d="M91 24 L97 28 L91 32" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M184 50 Q166 28 144 28" stroke="var(--sage)" stroke-width="2" stroke-dasharray="3 3" fill="none"/>
+          <path d="M149 24 L143 28 L149 32" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="16" y="20" font-size="9.5" fill="var(--accent)" font-weight="600">水樽／2–4kg 啞鈴</text>
+          <text x="150" y="20" font-size="9.5" fill="var(--sage)">呼氣向中間夾實</text>
+          <text x="156" y="94" font-size="8.8" fill="var(--text-secondary)">平躺墊上手肘微曲</text>
+        </svg>`,
+
+      "incline-pushup": `
+        <svg viewBox="0 0 240 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="18" y1="100" x2="222" y2="100" stroke="var(--border)" stroke-width="2.8" stroke-linecap="round"/>
+          <!-- Sturdy bed / sofa edge on right -->
+          <rect x="152" y="52" width="56" height="47" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/>
+          <!-- Kneeling figure in straight diagonal plank from knees to shoulders -->
+          <path d="M40 97 L66 97" stroke="var(--text)" stroke-width="3.8" stroke-linecap="round"/>
+          <line x1="66" y1="97" x2="146" y2="42" stroke="var(--text)" stroke-width="4.4" stroke-linecap="round"/>
+          <circle cx="156" cy="34" r="7.5" stroke="var(--text)" stroke-width="3.5"/>
+          <!-- Arms pressing onto bench edge -->
+          <path d="M140 46 L144 58 L156 52" stroke="var(--text)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Chest dip / push up arrows -->
+          <path d="M124 68 L134 54 M128 55 L134 54 L135 60" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="156" y="79" font-size="9.2" fill="var(--accent)" font-weight="600">穩固床沿／</text>
+          <text x="160" y="91" font-size="9.2" fill="var(--accent)" font-weight="600">梳化邊</text>
+          <text x="20" y="34" font-size="9.5" fill="var(--text-secondary)">膝跪地・身體成直線</text>
+          <text x="20" y="48" font-size="9.5" fill="var(--sage)">心口貼近邊緣再推起</text>
+        </svg>`,
+
+      "prayer-press": `
+        <svg viewBox="0 0 240 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="20" y1="102" x2="220" y2="102" stroke="var(--border)" stroke-width="2" stroke-linecap="round"/>
+          <!-- Upper body front view -->
+          <circle cx="120" cy="24" r="8.5" stroke="var(--text)" stroke-width="3.6"/>
+          <path d="M105 42 L135 42 L131 86 L109 86 Z" stroke="var(--text)" stroke-width="3.4" stroke-linejoin="round" fill="var(--surface-soft)"/>
+          <!-- Arms raised with elbows horizontal & palms pressed together at chest center -->
+          <path d="M105 46 L72 60 L116 60" stroke="var(--text)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M135 46 L168 60 L124 60" stroke="var(--text)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Pressed palms highlight -->
+          <line x1="120" y1="50" x2="120" y2="68" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round"/>
+          <!-- Inward push arrows -->
+          <path d="M84 48 L108 48 M103 44 L108 48 L103 52" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M156 48 L132 48 M137 44 L132 48 L137 52" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="14" y="76" font-size="9.5" fill="var(--text-secondary)">手肘抬至水平</text>
+          <text x="158" y="76" font-size="9.5" fill="var(--accent)" font-weight="600">雙掌用力互推</text>
+          <text x="158" y="90" font-size="9" fill="var(--sage)">收緊副乳＋胸中縫</text>
         </svg>`
     };
 
     const EXERCISE_ROUTINES = {
       "5A": {
         tab: "short",
-        shortLabel: "A・開肩＋拉 Hamstring",
+        shortLabel: "A・開肩開胸＋拉筋",
         daysLabel: "週一、四推薦",
         moves: [
+          { id: "5a-0", illus: "doorway-stretch", name: "門框伸展（放鬆胸小肌）", gear: "門框／牆角", rep: "每邊 30 秒 × 2 組", seconds: 30, cue: "企喺門框或牆角，前臂貼實門框、手肘屈成 90°（或略高於肩膊）。身體慢慢向前傾並微轉向另一邊，感覺腋下前側同鎖骨下方有明顯拉扯感，保持姿勢、自然深呼吸（唔好憋氣）。" },
           { id: "5a-1", illus: "pass-through", name: "長棍過頂繞肩", gear: "Pilates 長棍", rep: "10 次（慢做）", seconds: null, cue: "唔係喺頭頂搖！長棍拉長、雙手握到好闊，由①身前大腿 → ②直手舉過頭頂 → ③如果肩鬆就慢慢繞落身後再返前；如果握最闊都卡住／過唔到，舉到頭頂微後覺得胸口拉緊就停 2 秒返前，千祈唔好勉強硬拗或聳肩！" },
           { id: "5a-2", illus: "band-pull", name: "彈力帶水平拉開", gear: "彈力帶（輕度）", rep: "12 次", seconds: null, cue: "用最輕／輕度帶！雙手與肩同高平舉拉開，全程沉肩唔好聳起膞頭；感覺背後兩塊肩胛骨輕輕夾埋，停 1 秒先慢放，唔好借手腕拗力。" },
+          { id: "5a-2b", illus: "prayer-press", name: "合十靜態內推", gear: "徒手", rep: "10 秒 × 6 次", seconds: 10, cue: "雙手合十放喺胸前、手肘抬高至水平線，沉肩唔聳起；呼氣時雙掌用力向中間互推，感覺腋下副乳位同胸口中間變硬收緊，維持用力 10 秒並自然呼吸（唔好憋氣）。" },
           { id: "5a-3", illus: "strap-hamstring", name: "仰臥瑜伽帶拉 Hamstring", gear: "瑜伽墊＋無彈力瑜伽帶", rep: "每邊 45 秒", seconds: 45, cue: "躺平、下背同臀部全程貼實墊唔好離地；瑜伽帶套住腳掌中間，呼氣慢慢拉向自己（太緊可微曲膝），拉到大腿後側微痠唔痛就保持姿勢、自然深呼吸（唔好憋氣）。" },
           { id: "5a-4", illus: "half-splits", name: "半神猴式拉筋", gear: "瑜伽墊＋瑜伽磚", rep: "每邊 45 秒", seconds: 45, cue: "單膝跪墊、前腳伸直勾腳尖，雙手撐實瑜伽磚；最緊要保持背脊挺直唔好寒背，盆骨擺正唔歪向一邊，呼氣輕輕前傾拉到微痠即停。" }
         ]
@@ -1543,6 +1632,7 @@
           { id: "5b-1", illus: "strap-hamstring", name: "仰臥瑜伽帶拉 Hamstring（多角度）", gear: "瑜伽墊＋無彈力瑜伽帶", rep: "每邊 45 秒", seconds: 45, cue: "下背同臀部貼實墊唔離地：先直上拉 25 秒，再輕輕將腳微向外／內移少少各停 10 秒，拉鬆大腿後側唔同角度，全程唔好憋氣。" },
           { id: "5b-2", illus: "figure-4", name: "穿針式拉臀（Figure-4）", gear: "瑜伽墊", rep: "每邊 45 秒", seconds: 45, cue: "躺平將腳踝放喺另一邊膝蓋上成「4」字，雙手抱大腿慢慢拉向胸口；頭同膊頭放鬆貼墊唔好聳起，感覺臀部外側拉鬆。" },
           { id: "5b-3", illus: "calf-block", name: "瑜伽磚拉小腿", gear: "瑜伽磚", rep: "每邊 40 秒", seconds: 40, cue: "手可輕扶牆壁平衡，前腳掌踩實磚邊、膝蓋伸直唔鎖死；呼氣慢慢將腳跟向地下沉低，感覺小腿後方拉長微痠唔痛。" },
+          { id: "5b-3b", illus: "prayer-press", name: "合十靜態內推", gear: "徒手", rep: "10 秒 × 8 次", seconds: 10, cue: "雙手合十放胸前、手肘抬至水平線，沉肩唔聳肩；雙掌用力向中間互推 10 秒，感受腋下副乳位同胸口中間收緊，保持自然呼吸（唔好憋氣）。" },
           { id: "5b-4", illus: "cat-cow", name: "貓牛式", gear: "瑜伽墊", rep: "30 秒", seconds: 30, cue: "手腕喺膞頭正下方、膝蓋喺臀部正下方；吸氣輕塌腰望向前（打開胸口唔聳肩），呼氣由尾龍骨慢慢拱高背脊、望向肚臍。" },
           { id: "5b-5", illus: "child-pose", name: "嬰兒式開胸", gear: "瑜伽墊", rep: "45 秒", seconds: 45, cue: "雙膝微開、臀部盡量坐向腳跟，雙手向前伸長指尖貼墊、額頭輕放地下；呼氣時感覺腋下同胸口慢慢向地下沉低放鬆。" }
         ]
@@ -1566,15 +1656,19 @@
       },
       "30B": {
         tab: "long",
-        shortLabel: "B・改善寒背＋拉筋",
-        daysLabel: "週日推薦（體態修復）",
+        shortLabel: "B・寒背＋美胸收副乳",
+        daysLabel: "週日推薦（體態＋胸型修復）",
         moves: [
-          { id: "30b-1a", illus: "pass-through", name: "長棍過頂繞肩", gear: "Pilates 長棍", rep: "10 次 × 2 組", seconds: null, cue: "唔係喺頭頂搖！長棍拉長、雙手握到好闊，由①身前大腿 → ②直手舉過頭頂 → ③肩鬆就慢慢繞落身後再返前；如果握最闊都卡住，舉到頭頂微後覺得拉緊就停 2 秒返前，唔好勉強硬拗或聳肩！" },
-          { id: "30b-1b", illus: "stick-twist", name: "長棍轉體（胸椎扭轉）", gear: "Pilates 長棍", rep: "每邊 8 次 × 2 組", seconds: null, cue: "企直或盤腳坐，長棍橫放喺肩膊後面／上背（唔好壓住條頸），雙手輕搭兩邊打開胸口。盆骨同下半身保持望向前唔郁，呼氣時慢慢將上半身向右轉到微緊，停 1 秒，再慢慢轉去左邊，左右輪流慢轉就得。" },
+          { id: "30b-0", illus: "doorway-stretch", name: "門框伸展（放鬆胸小肌）", gear: "門框／牆角", rep: "每邊 30 秒 × 3 組", seconds: 30, cue: "企喺門框或牆角，前臂貼實門框、手肘屈成 90°（或略高於肩膊）。身體慢慢向前傾並微轉向另一邊，拉鬆腋下前側同鎖骨下方，保持姿勢、自然深呼吸（唔好憋氣）。" },
+          { id: "30b-1a", illus: "pass-through", name: "長棍過頂繞肩", gear: "Pilates 長棍", rep: "10 次 × 1 組", seconds: null, cue: "唔係喺頭頂搖！長棍拉長、雙手握到好闊，由①身前大腿 → ②直手舉過頭頂 → ③肩鬆就慢慢繞落身後再返前；如果握最闊都卡住，舉到頭頂微後覺得拉緊就停 2 秒返前，唔好勉強硬拗或聳肩！" },
+          { id: "30b-1b", illus: "stick-twist", name: "長棍轉體（胸椎扭轉）", gear: "Pilates 長棍", rep: "每邊 8 次 × 1 組", seconds: null, cue: "企直或盤腳坐，長棍橫放喺肩膊後面／上背（唔好壓住條頸），雙手輕搭兩邊打開胸口。盆骨同下半身保持望向前唔郁，呼氣時慢慢將上半身向右轉到微緊，停 1 秒，再慢慢轉去左邊，左右輪流慢轉就得。" },
+          { id: "30b-c1", illus: "floor-fly", name: "地板水樽／啞鈴飛鳥", gear: "瑜伽墊＋裝滿水水樽（或 2–4kg 啞鈴）", rep: "12–15 次 × 3 組", seconds: null, cue: "平躺瑜伽墊，雙手舉喺胸前正上方、手肘微曲固定角度；吸氣慢慢向兩側打開（墊面會自然托住防落太低傷肩）。呼氣想像用腋下前側（副乳位）同胸內側發力向中間夾實，頂點停 1 秒。" },
+          { id: "30b-c2", illus: "incline-pushup", name: "上斜跪姿掌上壓", gear: "瑜伽墊＋穩固床沿／梳化邊", rep: "10–12 次 × 3 組", seconds: null, cue: "膝頭跪墊，雙手扶穩床沿或梳化邊（略寬於肩）、收腹令膝到肩成直線唔塌腰；吸氣心口貼近邊緣（手肘微向後約 45° 唔好向外張太開），呼氣感受上胸發力推起，新手可由每組 8 下開始。" },
+          { id: "30b-c3", illus: "prayer-press", name: "合十靜態內推", gear: "徒手", rep: "10 秒 × 10 次", seconds: 10, cue: "雙手合十放胸前、手肘抬至水平線，全程沉肩唔聳起；雙掌用力向中間互推 10 秒，感受腋下副乳位同胸口中縫收緊變硬，保持自然呼吸（唔好憋氣）。" },
           { id: "30b-2", illus: "band-pull", name: "彈力帶水平拉開", gear: "彈力帶（輕度）", rep: "12 次 × 2 組", seconds: null, cue: "用最輕／輕度帶！雙手與肩同高平舉拉開，全程沉肩唔聳肩；集中感受上背肩胛骨輕輕夾埋，停 1 秒先慢放，唔好靠手腕拗力。" },
           { id: "30b-3", illus: "band-w-pull", name: "彈力帶 W 字外旋", gear: "彈力帶（輕度）", rep: "10 次 × 2 組", seconds: null, cue: "用最輕／輕度帶！上臂貼實腰側、屈手肘 90 度、掌心向上（似雙手向前捧住個餐盤握實彈力帶）。全程手肘夾實唔離腰，呼氣將兩隻前臂似「開雙門」咁向左右打開拉開彈力帶，停 1 秒感受膞頭後側微痠再慢合。" },
           { id: "30b-4", illus: "prone-cobra", name: "俯臥背肌喚醒（微抬胸口）", gear: "瑜伽墊", rep: "8 次 × 2 組", seconds: null, cue: "趴喺墊上、額頭望向地下（唔好抬高頭壓條頸），雙腳貼實墊；呼氣用上背發力微抬胸口同雙臂，沉肩夾背停 2 秒再慢放低。" },
-          { id: "30b-5", illus: "floor-angels", name: "墊上天使（Floor Angels）", gear: "瑜伽墊", rep: "10 次 × 2 組", seconds: null, cue: "仰臥曲膝、微收肚臍令下背貼實墊（唔好離地拗腰），手背同手肘貼地下慢慢上下滑動；滑到邊度手腕開始離地就停喺嗰度。" },
+          { id: "30b-5", illus: "floor-angels", name: "墊上天使（Floor Angels）", gear: "瑜伽墊", rep: "10 次 × 1 組", seconds: null, cue: "仰臥曲膝、微收肚臍令下背貼實墊（唔好離地拗腰），手背同手肘貼地下慢慢上下滑動；滑到邊度手腕開始離地就停喺嗰度。" },
           { id: "30b-6", illus: "bridge-block", name: "臀橋夾瑜伽磚", gear: "瑜伽墊＋瑜伽磚", rep: "12 次 × 2 組", seconds: null, cue: "雙膝之間橫夾實瑜伽磚，呼氣推起臀部至肩、臀、膝成一直線（唔好拗腰），感覺大腿內側同臀部一齊收緊，停 1 秒慢落。" },
           { id: "30b-7a", illus: "strap-hamstring", name: "收操：仰臥瑜伽帶拉 Hamstring", gear: "瑜伽墊＋無彈力瑜伽帶", rep: "每邊 45 秒", seconds: 45, cue: "躺平、下背同臀部貼實墊唔離地；無彈力瑜伽帶套腳掌慢慢拉向自己（太緊可微曲膝），拉到微痠唔痛就保持姿勢、自然深呼吸（唔好憋氣）。" },
           { id: "30b-7b", illus: "fish-block", name: "收操：瑜伽磚墊胸開肩", gear: "瑜伽墊＋瑜伽磚", rep: "60 秒", seconds: 60, cue: "瑜伽磚用最矮嗰面橫墊喺上背肩胛骨正下方（唔好墊喺下腰！）；慢慢躺上去、頭自然落地（頸唔舒服可墊毛巾），雙手打開掌心向上深呼吸。" }
@@ -1583,6 +1677,15 @@
     };
 
     const EXERCISE_CATALOG = [
+      {
+        group: "💗 改善外擴／收副乳＋上胸",
+        items: [
+          { illus: "doorway-stretch", name: "門框伸展（放鬆胸小肌）", gear: "門框／牆角", cue: "前臂貼實門框、手肘 90°（略高於肩），微前傾並轉向另一邊，拉鬆腋下前側改善外擴同圓肩，保持自然深呼吸。" },
+          { illus: "floor-fly", name: "地板水樽／啞鈴飛鳥", gear: "水樽／2–4kg 啞鈴", cue: "平躺墊上手肘微曲固定角度打開，呼氣用腋下副乳位同胸內側發力向中間夾實停 1 秒，專攻外擴同收副乳。" },
+          { illus: "incline-pushup", name: "上斜跪姿掌上壓", gear: "穩固床沿／梳化邊", cue: "膝跪地、身體成直線唔塌腰，手肘微向後 45° 落低令心口貼近邊緣，呼氣用上胸發力推起，墊厚上胸。" },
+          { illus: "prayer-press", name: "合十靜態內推", gear: "徒手（隨時做得）", cue: "手肘抬平胸前、沉肩唔聳起，雙掌用力向中間互推 10 秒，即刻收緊腋下副乳位同胸中縫，保持自然呼吸。" }
+        ]
+      },
       {
         group: "🦵 拉 Hamstring／下肢柔軟",
         items: [
@@ -1927,7 +2030,7 @@
           tag: "平穩起步",
           summary: `開肩＋拉筋・微家務・${lName}・睇書`,
           tasks: [
-            { id: "d-mon-stretch", section: "personal", title: "5–10 分鐘拉筋（A・開肩＋拉 Hamstring）", routineId: "5A" },
+            { id: "d-mon-stretch", section: "personal", title: "5–10 分鐘拉筋（A・開肩開胸＋拉筋）", routineId: "5A" },
             { id: "d-mon-leisure", section: "personal", title: getActiveLeisureTitle(false) },
             { id: "d-mon-read", section: "personal", title: "睇書 15 分鐘" },
             { id: "d-mon-chore", section: "housework", title: "放工 10 分鐘微家務（執枱／清垃圾）" }
@@ -1955,7 +2058,7 @@
           tag: "穩定推進",
           summary: `開肩＋拉筋・微家務・${lName}・睇書`,
           tasks: [
-            { id: "d-thu-stretch", section: "personal", title: "5–10 分鐘拉筋（A・開肩＋拉 Hamstring）", routineId: "5A" },
+            { id: "d-thu-stretch", section: "personal", title: "5–10 分鐘拉筋（A・開肩開胸＋拉筋）", routineId: "5A" },
             { id: "d-thu-leisure", section: "personal", title: getActiveLeisureTitle(false) },
             { id: "d-thu-read", section: "personal", title: "睇書 15 分鐘" },
             { id: "d-thu-chore", section: "housework", title: "放工 10 分鐘微家務（記低週末補貨）" }
@@ -1984,7 +2087,7 @@
           summary: `吸塵拖地・洗廁所・換洗床單・${lName}・運動 30 分鐘・個人保養・睇書`,
           tasks: [
             { id: "d-sun-leisure", section: "personal", title: getActiveLeisureTitle(true) },
-            { id: "d-sun-walk", section: "personal", title: "運動 30 分鐘（B・改善寒背＋拉筋）", routineId: "30B" },
+            { id: "d-sun-walk", section: "personal", title: "運動 30 分鐘（B・寒背＋美胸收副乳）", routineId: "30B" },
             { id: "d-sun-read", section: "personal", title: "睇書 15 分鐘" },
             { id: "d-sun-prep", section: "housework", title: "執好星期一上班袋" }
           ]
