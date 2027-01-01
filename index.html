@@ -1385,23 +1385,38 @@
           <text x="26" y="56" font-size="9.5" fill="var(--sage)">臀部向後坐</text>
         </svg>`,
 
-      "donkey-kick": `
+      "hip-9090": `
         <svg viewBox="0 0 240 112" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <line x1="20" y1="98" x2="220" y2="98" stroke="var(--border)" stroke-width="3" stroke-linecap="round"/>
-          <!-- Quadruped torso -->
-          <circle cx="58" cy="54" r="7" stroke="var(--text)" stroke-width="3.4"/>
-          <line x1="68" y1="58" x2="124" y2="58" stroke="var(--text)" stroke-width="4.2" stroke-linecap="round"/>
-          <!-- Supporting arm & knee -->
-          <line x1="72" y1="58" x2="72" y2="95" stroke="var(--text)" stroke-width="3.8" stroke-linecap="round"/>
-          <path d="M124 58 L124 95 L140 95" stroke="var(--text)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
-          <!-- Kicking leg extended straight back -->
-          <line x1="124" y1="58" x2="190" y2="42" stroke="var(--text)" stroke-width="4.2" stroke-linecap="round"/>
-          <!-- Band between thigh & kicking leg -->
-          <line x1="124" y1="74" x2="150" y2="52" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round"/>
-          <!-- Kick back arrow -->
-          <path d="M172 34 L196 28 M190 26 L196 28 L192 33" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          <text x="152" y="76" font-size="9.5" fill="var(--accent)" font-weight="600">彈力帶</text>
-          <text x="148" y="24" font-size="9.5" fill="var(--sage)">向後踢直</text>
+          <line x1="16" y1="98" x2="224" y2="98" stroke="var(--border)" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Left panel: Seated 90/90 knees folded to the LEFT (front-angled view) -->
+          <text x="14" y="18" font-size="9.5" fill="var(--text-secondary)" font-weight="600">① 雙膝向一邊倒成 90°</text>
+          <!-- Hands braced lightly behind -->
+          <line x1="56" y1="54" x2="40" y2="78" stroke="var(--text)" stroke-width="2.8" stroke-linecap="round" opacity="0.45"/>
+          <line x1="68" y1="54" x2="84" y2="78" stroke="var(--text)" stroke-width="2.8" stroke-linecap="round" opacity="0.45"/>
+          <circle cx="62" cy="36" r="7" stroke="var(--text)" stroke-width="3.2"/>
+          <line x1="62" y1="44" x2="62" y2="76" stroke="var(--text)" stroke-width="4" stroke-linecap="round"/>
+          <!-- Both legs bent ~90° folded left -->
+          <path d="M62 76 L34 78 L26 95" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M62 76 L72 92 L50 95" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="20" y="109" font-size="8.6" fill="var(--text-secondary)">雙手輕撐身後</text>
+
+          <!-- Divider -->
+          <line x1="120" y1="22" x2="120" y2="94" stroke="var(--border)" stroke-width="1.2" stroke-dasharray="3 3"/>
+
+          <!-- Right panel: Windshield wiper switch to the RIGHT -->
+          <text x="130" y="18" font-size="9.5" fill="var(--accent)" font-weight="600">② 似水撥慢翻去另一邊</text>
+          <line x1="172" y1="54" x2="156" y2="78" stroke="var(--text)" stroke-width="2.8" stroke-linecap="round" opacity="0.45"/>
+          <line x1="184" y1="54" x2="200" y2="78" stroke="var(--text)" stroke-width="2.8" stroke-linecap="round" opacity="0.45"/>
+          <circle cx="178" cy="36" r="7" stroke="var(--text)" stroke-width="3.2"/>
+          <line x1="178" y1="44" x2="178" y2="76" stroke="var(--text)" stroke-width="4" stroke-linecap="round"/>
+          <!-- Both legs bent ~90° folded right -->
+          <path d="M178 76 L206 78 L214 95" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M178 76 L168 92 L190 95" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Wiper arc arrow across knees -->
+          <path d="M150 66 Q178 52 206 66" stroke="var(--sage)" stroke-width="2" stroke-dasharray="3 3" fill="none"/>
+          <path d="M201 62 L207 66 L201 70" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M155 62 L149 66 L155 70" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="134" y="109" font-size="8.6" fill="var(--sage)">內外旋全面活動 Hip</text>
         </svg>`,
 
       "band-w-pull": `
@@ -1649,7 +1664,7 @@
           { id: "30a-4a", illus: "side-leg-lift", name: "Pilates 側躺外側抬腿", gear: "瑜伽墊", rep: "每邊 12 次 × 2 組", seconds: null, cue: "側身瞓直、下面手枕住頭、上面手扶胸前地下穩定；身體保持一直線唔好向後拗，呼氣慢慢抬高上腳約 45 度（腳尖望向前唔好朝天），慢抬慢落唔借慣性。" },
           { id: "30a-4b", illus: "side-leg-inner", name: "Pilates 側躺內側抬腿", gear: "瑜伽墊", rep: "每邊 12 次 × 2 組", seconds: null, cue: "保持側身瞓穩，上面隻腳屈膝踩喺身前地下；下面隻腳保持伸直、勾起腳尖，呼氣慢慢離地向上抬起約 15–20 cm，停 1 秒感受大腿內側發力再慢放。" },
           { id: "30a-5", illus: "stick-squat", name: "扶長棍慢深蹲", gear: "Pilates 長棍", rep: "10 次 × 2 組", seconds: null, cue: "雙腳闊過肩少少、腳尖微向外，雙手輕扶企直嘅長棍平衡；吸氣臀部向後坐（似坐矮凳），膝蓋對準腳尖唔好內扣，唔使蹲太低，呼氣腳跟踩實推返起身。" },
-          { id: "30a-6", illus: "donkey-kick", name: "跪姿彈力帶後踢", gear: "瑜伽墊＋彈力帶（輕／中度）", rep: "每邊 10 次 × 2 組", seconds: null, cue: "四足跪姿微收腹部，腰背保持平直唔好塌腰；呼氣慢慢將一隻腳向後踢直（唔使踢過高，避開借腰力），頂端夾臀停 1 秒再慢收。" },
+          { id: "30a-6", illus: "hip-9090", name: "坐姿 90/90 髖關節轉換", gear: "瑜伽墊", rep: "左右各 8 次 × 2 組", seconds: null, cue: "坐喺瑜伽墊、雙手輕撐喺身後地下幫手平衡，雙腳打開闊過盆骨、膝蓋微屈。呼氣時將雙膝似「車頭水撥」咁慢慢一齊倒向左邊成兩個 90°（感受兩邊 Hip 關節一內旋一外旋活動開），停 1 秒再慢慢翻過去右邊；背保持微直、唔使急，自然呼吸。" },
           { id: "30a-7a", illus: "strap-hamstring", name: "收操：仰臥瑜伽帶拉 Hamstring", gear: "瑜伽墊＋無彈力瑜伽帶", rep: "每邊 45 秒", seconds: 45, cue: "躺平、下背同臀部貼實墊唔離地；無彈力瑜伽帶套腳掌慢慢拉向自己（太緊可微曲膝），拉到微痠唔痛就保持姿勢、自然深呼吸（唔好憋氣）。" },
           { id: "30a-7b", illus: "half-splits", name: "收操：半神猴式拉筋", gear: "瑜伽墊＋瑜伽磚", rep: "每邊 45 秒", seconds: 45, cue: "單膝跪墊、前腳伸直勾腳尖，雙手撐實瑜伽磚；保持背脊挺直唔寒背、盆骨擺正，呼氣輕輕前傾拉長腿部線條。" }
         ]
@@ -1716,7 +1731,7 @@
           { illus: "side-leg-lift", name: "Pilates 側躺外側抬腿", gear: "瑜伽墊", cue: "側身瞓直唔向後拗，腳尖望向前（唔朝天），慢抬上腳約 45 度唔借慣性。" },
           { illus: "side-leg-inner", name: "Pilates 側躺內側抬腿", gear: "瑜伽墊", cue: "上腳屈膝踩身前，下腳伸直勾腳尖離地抬起 15–20 cm，停 1 秒感受大腿內側發力。" },
           { illus: "stick-squat", name: "扶長棍慢深蹲", gear: "Pilates 長棍", cue: "輕扶長棍臀部向後坐，膝蓋對準腳尖唔內扣，唔使蹲太低，腳跟踩實推返起身。" },
-          { illus: "donkey-kick", name: "跪姿彈力帶後踢", gear: "彈力帶（輕／中度）", cue: "微收腹部腰背平直唔塌腰，慢慢向後踢直（唔踢過高借腰力），頂端夾臀停 1 秒。" }
+          { illus: "hip-9090", name: "坐姿 90/90 髖關節轉換", gear: "瑜伽墊", cue: "雙手輕撐身後，雙膝似「車頭水撥」左右慢慢翻轉成 90°，全面活動 Hip 關節內旋同外旋，超啱久坐同揸車人士。" }
         ]
       }
     ];
